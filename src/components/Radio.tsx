@@ -2,7 +2,7 @@ import { createEffect, createSignal, For, Show } from 'solid-js';
 import { addFiles, clock, current, duration, error, list, loading, next, play, playing, prev, seek, setVolume, time, toggle, volume } from '../lib/audio';
 
 /** Tape moves from the left reel to the right one as the track plays. */
-export function Cassette(p: { class?: string; mini?: boolean }) {
+function Cassette(p: { class?: string; mini?: boolean }) {
   const done = () => (duration() ? time() / duration() : 0);
   const reel = (cx: number, r: () => number) => <g><circle cx={cx} cy="60" r={r()} fill="#17120f" /><g class="reel" style={{ 'transform-origin': `${cx}px 60px` }}><circle cx={cx} cy="60" r="12" fill="#EDEEE8" /><path fill="#000" d={`M${cx - 2.500} 48h5v6h-5zM${cx - 2.500} 66h5v6h-5zM${cx - 12} 57.500h6v5h-6zM${cx + 6} 57.500h6v5h-6z`} /></g></g>;
   return <svg class={[p.class ?? '', { spin: playing() }]} viewBox="0 0 200 126" aria-hidden="true">

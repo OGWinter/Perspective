@@ -3,15 +3,13 @@ import type { RouteName, TransitionStyle } from './lib/types';
 /** Everything you are likely to change lives here. */
 export const site = {
   name: 'Perspective2077',
-  /** 3D models. Both open in Blender. A gzipped base64 .json copy works too. */
-  android: 'models/android.glb',
+  /** 3D models, made by the scripts in tools/. A gzipped base64 .json copy works too. */
+  watcher: 'models/watcher.glb',
+  netrunner: 'models/netrunner.glb',
   pianist: 'models/pianist.glb',
-  walker: 'models/walker.glb',
-  /** The faces and hands that push at the wall. */
-  shapes: 'models/shapes.json',
   /** What the pianist's fingers play: the real notes of each built-in tape. */
   notes: 'audio/notes.json',
-  /** Empty = the built-in synthesised dread. Put a file you own here (say 'audio/wall.mp3') to loop that at the wall instead. */
+  /** Empty = the built-in synthesised sound. Put a file you own here (say 'audio/wall.mp3') to loop that at the wall instead. */
   wallSound: '',
   links: {
     kofi: 'https://ko-fi.com/perspective2077',

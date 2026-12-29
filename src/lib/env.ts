@@ -16,7 +16,7 @@ export function loop(el: Element, frame: (t: number, dt: number) => void) {
   let raf = 0, last = 0, seen = false, dead = false;
   const tick = (now: number) => { raf = 0; const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now; frame(now / 1000, dt); want(); };
   const want = () => { if (!raf && seen && !document.hidden && !dead) raf = requestAnimationFrame(tick); };
-  const io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; last = 0; want(); }, { rootMargin: '80px' });
+  const io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; last = 0; want(); }, { rootMargin: '-1px' });
   io.observe(el); const vis = () => { last = 0; want(); }; document.addEventListener('visibilitychange', vis);
   return () => { dead = true; cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener('visibilitychange', vis); };
 }

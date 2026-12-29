@@ -5,7 +5,7 @@ import { code39 } from '../lib/barcode';
 import { mountCover } from '../scenes/covers';
 
 /** Every route has its own button: block (Me), hairline (More me), ticket (Donate), bracket (Contact), static (the wall). */
-export type BtnKind = 'block' | 'hairline' | 'ticket' | 'bracket' | 'static';
+type BtnKind = 'block' | 'hairline' | 'ticket' | 'bracket' | 'static';
 export function Btn(p: { kind: BtnKind; href?: string; external?: boolean; type?: string; disabled?: boolean; onPress?: (e: MouseEvent) => void; children: any }) {
   return p.href
     ? <a class={['btn', `btn-${p.kind}`]} href={p.href} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener noreferrer' : undefined}><span>{p.children}</span></a>

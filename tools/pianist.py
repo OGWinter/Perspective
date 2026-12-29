@@ -1,7 +1,8 @@
 """An original android pianist, bench and concert grand, in metres. Writes pianist.glb. He faces +x, treble is +z."""
 from head import *
 import ras
-import kit; kit.GRID=8192.
+import os,kit; kit.GRID=8192.
+OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../public/models/pianist.glb')
 MATS={'ceramic':((.86,.87,.85),.05,.32),'metal':((.10,.105,.12),.9,.38),'gold':((1.,.27,.03),.1,.4),'lens':((.012,.012,.02),.2,.05),'brain':((.20,.15,.30),0.,.42),'glass':((.75,.85,1.),0.,.03),'shell':((.030,.032,.042),.55,.30),'lash':((.012,.012,.015),0.,.45),
  'cloth':((.022,.022,.028),0.,.72),'lapel':((.03,.03,.038),0.,.35),'shirt':((.62,.62,.60),0.,.7),'lacquer':((.008,.008,.010),0.,.10),'brass':((.78,.50,.16),1.,.26),'wood':((.42,.20,.07),0.,.35),'felt':((.20,.01,.02),0.,.85),'ivory':((.80,.79,.74),0.,.22),'ebony':((.010,.010,.012),0.,.24),'string':((.55,.52,.46),1.,.3)}
 g=Glb(MATS,'perspective2077 pianist.py')
@@ -168,7 +169,7 @@ def phal(L,r0,r1,tip):
     return f
 for nm,Ln,a,b,tip in(('ph0',.046,.0090,.0082,0),('ph1',.029,.0083,.0076,0),('ph2',.0245,.0077,.0062,1)):
     f=phal(Ln,a,b,tip);sm(f,(-.012,-.014,-.014),(Ln+.012,.014,.014),.0021,nm,'ceramic',f);sm(lambda p:cyl(p,(0,0,0),a*.90,a*.86,2,.0015),(-.012,-.012,-.012),(.012,.012,.012),.0022,nm,'metal',a=.85)
-g.save('../public/models/pianist.glb',dict(neurons=ne,zw={str(k):round(v,5) for k,v in Zw.items()}))
-if __name__=='__main__':
-    H=('palm','ph','cuff')
-    ras.view('../public/models/pianist.glb','./pia.png',[(0,.12,300,.65,.85,0),(-.75,.35,300,.65,.85,0),(-1.4,.9,420,.3,.85,0)],W=900,H=640,skip=('glass',),hide=H);ras.view('../public/models/pianist.glb','./hand.png',[(0,.6,4200,.04,0,0)],W=700,H=500,hide=[n['name'] for n in g.J['nodes'] if not n['name'].startswith(H)])
+g.save(OUT,dict(neurons=ne,zw={str(k):round(v,5) for k,v in Zw.items()}))
+if os.environ.get('PREVIEW'): # PREVIEW=some/folder also saves two quick pictures there
+    D=os.environ['PREVIEW'];H=('palm','ph','cuff')
+    ras.view(OUT,os.path.join(D,'pianist.png'),[(0,.12,300,.65,.85,0),(-.75,.35,300,.65,.85,0),(-1.4,.9,420,.3,.85,0)],W=900,H=640,skip=('glass',),hide=H);ras.view(OUT,os.path.join(D,'hand.png'),[(0,.6,4200,.04,0,0)],W=700,H=500,hide=[n['name'] for n in g.J['nodes'] if not n['name'].startswith(H)])

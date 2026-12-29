@@ -2,7 +2,7 @@ import type { RouteName, TransitionStyle } from '../lib/types';
 import { routeInfo } from '../content/routes';
 import { clamp } from '../lib/env';
 
-interface Ctx { g: CanvasRenderingContext2D; w: number; h: number; from: string; to: string; rnd: number[]; color: string; ink: string; old: string }
+interface Ctx { g: CanvasRenderingContext2D; w: number; h: number; from: string; to: string; rnd: number[]; color: string; ink: string }
 /** p runs 0→1. At `mid` the canvas must hide the page completely: that is when the route swaps. */
 interface Style { ms: number; mid: number; draw(c: Ctx, p: number): void }
 const io = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -56,7 +56,7 @@ export function playTransition(style: TransitionStyle, from: RouteName, to: Rout
     const w = innerWidth, h = innerHeight, d = Math.min(1.5, devicePixelRatio || 1); canvas.width = w * d; canvas.height = h * d;
     const g = canvas.getContext('2d'); if (!g) { swap(); canvas.remove(); done(); return; }
     const a = routeInfo(from), b = routeInfo(to), s = styles[style] ?? styles.glitch;
-    const c: Ctx = { g, w, h, from: a.label, to: b.label, color: b.color, ink: b.ink, old: a.color, rnd: Array.from({ length: 97 }, Math.random) };
+    const c: Ctx = { g, w, h, from: a.label, to: b.label, color: b.color, ink: b.ink, rnd: Array.from({ length: 97 }, Math.random) };
     let start = 0, swapped = false;
     const finish = () => { if (!swapped) { swapped = true; swap(); } canvas?.remove(); done(); };
     // A hidden tab stops animation frames, so a timer guarantees the page still changes.
@@ -69,4 +69,3 @@ export function playTransition(style: TransitionStyle, from: RouteName, to: Rout
     let raf = requestAnimationFrame(tick);
   });
 }
-export const transitionStyles = Object.keys(styles) as TransitionStyle[];

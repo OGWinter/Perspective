@@ -202,9 +202,6 @@
   .pointer-events-none {
     pointer-events: none;
   }
-  .visible {
-    visibility: visible;
-  }
   .sr-only {
     position: absolute;
     width: 1px;
@@ -236,9 +233,6 @@
   }
   .top-0 {
     top: 0px;
-  }
-  .top-1\/2 {
-    top: calc(1 / 2 * 100%);
   }
   .top-\[44svh\] {
     top: 44svh;
@@ -285,9 +279,6 @@
   .mb-2 {
     margin-bottom: calc(var(--spacing) * 2);
   }
-  .ml-auto {
-    margin-left: auto;
-  }
   .block {
     display: block;
   }
@@ -299,6 +290,9 @@
   }
   .hidden {
     display: none;
+  }
+  .table {
+    display: table;
   }
   .size-3 {
     width: calc(var(--spacing) * 3);
@@ -344,9 +338,6 @@
   .h-svh {
     height: 100svh;
   }
-  .min-h-0 {
-    min-height: 0px;
-  }
   .min-h-5 {
     min-height: calc(var(--spacing) * 5);
   }
@@ -364,9 +355,6 @@
   }
   .min-h-\[480px\] {
     min-height: 480px;
-  }
-  .min-h-\[560px\] {
-    min-height: 560px;
   }
   .min-h-\[640px\] {
     min-height: 640px;
@@ -583,9 +571,6 @@
   .pb-14 {
     padding-bottom: calc(var(--spacing) * 14);
   }
-  .text-center {
-    text-align: center;
-  }
   .text-left {
     text-align: left;
   }
@@ -686,6 +671,9 @@
     --tw-blur: blur(8px);
     filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
   }
+  .filter {
+    filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
+  }
   .transition {
     transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter, display, content-visibility, overlay, pointer-events;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
@@ -734,9 +722,6 @@
     }
   }
   @media (width >= 64rem) {
-    .lg\:flex {
-      display: flex;
-    }
     .lg\:max-w-\[6ch\] {
       max-width: 6ch;
     }
@@ -835,6 +820,34 @@
   }
   a.chip {
     color: var(--color-lime);
+  }
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 16px;
+    background: #000;
+    color: var(--color-bone);
+    font: 800 17px/1 var(--font-display);
+    font-stretch: 108%;
+    letter-spacing: .005em;
+    white-space: nowrap;
+    pointer-events: auto;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+    transition: background .12s, color .12s;
+  }
+  .wordmark:hover {
+    background: var(--color-lime);
+    color: #000;
+  }
+  .wordmark:focus-visible {
+    outline-offset: -5px;
+  }
+  @media (max-width: 420px) {
+    .wordmark {
+      padding: 0 12px;
+      font-size: 16px;
+    }
   }
   .btn {
     display: inline-flex;
@@ -1151,27 +1164,78 @@
   .file:focus-within {
     outline: 3px solid var(--color-ember);
   }
-  .hero-foot {
-    flex: none;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 14px 28px;
-    padding: 16px 3.5vw 18px;
+  .watch {
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
     background: #000;
     color: var(--color-bone);
   }
-  .hero-foot > p:first-child {
-    font-size: clamp(18px, 1.7vw, 24px);
+  .watch-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.4s ease-out;
+  }
+  .watch-canvas.on {
+    opacity: 1;
+  }
+  .watch-still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 74% 40%;
+  }
+  .watch-text {
+    position: absolute;
+    left: 3.5vw;
+    bottom: 7svh;
+    pointer-events: none;
+  }
+  .watch-text p {
+    font-size: clamp(22px, 2vw, 30px);
     font-weight: 600;
+    line-height: 1.2;
+    max-width: 11em;
+    text-wrap: balance;
   }
-  .hero-foot .btn-block {
-    background: var(--color-bone);
-    color: #000;
+  .watch-text span {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+    font-size: 16px;
+    color: var(--color-steel);
   }
-  .hero-foot > p:first-child {
-    max-width: 34ch;
-    line-height: 1.25;
+  .watch-text span::after {
+    content: "";
+    width: 1px;
+    height: 34px;
+    background: linear-gradient(var(--color-lime), #C6FF1A00);
+  }
+  @media (max-aspect-ratio: 21/20) {
+    .watch::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 40%;
+      background: linear-gradient(#0000, #000 72%);
+    }
+    .watch-text {
+      left: 16px;
+      right: 16px;
+      bottom: 28px;
+      z-index: 1;
+    }
+    .watch-still {
+      object-position: 81% 40%;
+    }
   }
   .thoughts {
     font: 900 clamp(44px, 5vw, 76px)/1 var(--font-display);
@@ -1197,6 +1261,7 @@
     outline-offset: -5px;
   }
   .construct {
+    background: #05061a;
     min-height: max(100svh, 720px);
     display: flex;
     align-items: center;
@@ -1214,11 +1279,6 @@
   }
   .construct-canvas:focus-visible {
     outline-offset: -6px;
-  }
-  @media (min-width: 861px) {
-    .construct-canvas {
-      mask: linear-gradient(90deg, #0000 22%, #000 42%);
-    }
   }
   .construct-text {
     position: relative;
@@ -1258,7 +1318,7 @@
   .onward:focus-visible {
     outline-offset: -8px;
   }
-  @media (max-width: 860px) {
+  @media (max-width: 1000px) {
     .construct {
       display: block;
       min-height: 0;
@@ -1595,6 +1655,11 @@
   .wasd.gone {
     opacity: 0;
   }
+  .wasd span {
+    display: inline-block;
+    padding: 6px 12px;
+    background: #000;
+  }
   .wasd kbd {
     display: inline-grid;
     place-items: center;
@@ -1607,8 +1672,8 @@
   }
   .wall-mute {
     position: absolute;
-    left: 16px;
-    top: 16px;
+    left: clamp(12px, 2.5vw, 16px);
+    top: clamp(12px, 2.5vw, 16px);
     min-height: 48px;
     padding: 0 16px;
     background: #000000b0;
@@ -1629,7 +1694,7 @@
   .pad button {
     display: grid;
     place-items: center;
-    background: #000000b0;
+    background: #000;
     border: 1px solid #ffffff66;
     touch-action: none;
     user-select: none;

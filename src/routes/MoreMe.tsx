@@ -11,7 +11,7 @@ import { decode } from '../lib/decode';
 
 function Music() {
   let c!: HTMLCanvasElement; const [scene, setScene] = createSignal<PianistScene | null>(null); const [load, setLoad] = createSignal(0); const [fail, setFail] = createSignal(''); const [shot, setShot] = createSignal<ShotName>('wide');
-  onSettled(() => { let s: PianistScene | null = null, gone = false; mountPianist(c, site.pianist, site.notes, setLoad, setShot).then(v => { if (gone) v.destroy(); else { s = v; setScene(v); } }, (e: Error) => setFail(e.message)); return () => { gone = true; s?.destroy(); }; });
+  onSettled(() => { let s: PianistScene | null = null, gone = false; const leave = new AbortController(), failed = (e: Error) => { if (!gone) setFail(e.message); }; mountPianist(c, site.pianist, site.notes, setLoad, setShot, failed, leave.signal).then(v => { if (gone) v.destroy(); else { s = v; setScene(v); } }, failed); return () => { gone = true; leave.abort(); s?.destroy(); }; });
   createEffect(() => [scene(), current().colors[1]] as const, ([s, col]) => s?.tint(col));
   const Ico = (p: { d: string }) => <svg viewBox="0 0 24 24" class="size-6" aria-hidden="true"><path fill="currentColor" d={p.d} /></svg>;
   return <section id="music" class="night relative overflow-hidden text-bone">

@@ -1,7 +1,8 @@
 node_modules/
 dist/
+preview/dist/
+preview/dist-*/
+__pycache__/
 .env
 .env.*
-*.local
 .DS_Store
-__pycache__/

@@ -1,7 +1,7 @@
 import type { RouteInfo } from '../lib/types';
 
 export const routes: RouteInfo[] = [
-  { name: 'me', label: 'Me', color: '#C6FF1A', ink: '#000000', note: 'The name, a billboard, an android thinking' },
+  { name: 'me', label: 'Me', color: '#C6FF1A', ink: '#000000', note: 'A watcher, a billboard, a netrunner' },
   { name: 'more-me', label: 'More me', color: '#EDEEE8', ink: '#000000', note: 'Music, movies, games' },
   { name: 'donate', label: 'Donate', color: '#FF2E88', ink: '#000000', note: 'Ko-fi, QR code, custom amount' },
   { name: 'contact', label: 'Contact', color: '#1B2BFF', ink: '#FFFFFF', note: 'Form, GitHub, Discord' },

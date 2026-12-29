@@ -1,7 +1,7 @@
 import type { Scene } from '../lib/types';
 import { clamp, damp, fit, lerp, loop, pointer, reducedMotion } from '../lib/env';
 import { current, level, playing, position, spectrum, heard } from '../lib/audio';
-import { look, mul, ortho, persp, program, type M4 } from './gl';
+import { FULL, look, mul, ortho, persp, program, type M4 } from './gl';
 import { createStage, ident, loadModel, type Light } from './stage';
 
 /* An original android pianist under a moon. For the built-in tapes the fingers play the real notes of the recording;
@@ -33,23 +33,24 @@ for(int i=0;i<46;i++){float a=h1(vec2(i,1.))*6.283,r=sqrt(h1(vec2(i,3.)))*.95;ve
 const SHEET_V = `layout(location=0) in vec2 aQ;uniform mat4 uM,uVP;uniform float uF;out vec2 vQ;out vec3 vN;void main(){vQ=aQ;vec3 p=vec3((aQ.x-.5)*.21,(aQ.y-.5)*.297,.030*sin(aQ.y*3.1+uF)+.012*sin(aQ.x*4.+uF*1.7));vN=mat3(uM)*normalize(vec3(-.04*cos(aQ.x*4.+uF*1.7),-.3*cos(aQ.y*3.1+uF),1.));gl_Position=uVP*uM*vec4(p,1.);}`;
 const SHEET_F = `in vec2 vQ;in vec3 vN;out vec4 o;void main(){vec2 q=vQ;float m=step(.10,q.x)*step(q.x,.90);float b=fract(q.y*7.);float l=0.;for(int i=0;i<5;i++)l=max(l,smoothstep(.016,.006,abs(b-.30-.09*float(i))));l*=m*step(.07,q.y)*step(q.y,.93);vec2 n=vec2(fract(q.x*13.)-.5,b-.48-.22*sin(floor(q.x*13.)*2.3+floor(q.y*7.)*5.));l=max(l,m*smoothstep(.20,.14,length(n*vec2(.75,2.8)))*step(.07,q.y)*step(q.y,.93));float t=.5+.5*abs(dot(normalize(vN),normalize(vec3(-.4,.5,-1.))));vec3 c=mix(vec3(.72,.75,.92),vec3(.05,.05,.12),l*.8)*t;o=vec4(c,1.);}`;
 
-interface Shot { name: string; eye(f: Frame): V3; aim(f: Frame): V3; fov: number; moon: V3; size: number }
+interface Shot { eye(f: Frame): V3; aim(f: Frame): V3; fov: number; moon: V3; size: number }
 interface Frame { u: number; hands: number; right: number; tall: boolean }
 const shots: Record<'wide' | 'hands' | 'face' | 'behind' | 'over', Shot> = {
-  wide: { name: 'Wide', eye: f => [0.05 + f.u * 0.55, 1.0 + f.u * 0.12, f.tall ? 6.6 : 5.0], aim: f => [f.tall ? 0.12 : 0.36, f.tall ? 0.86 : 0.84, 0], fov: 0.52, moon: [-0.10, 0.20, -1], size: 0.235 },
-  hands: { name: 'Hands', eye: f => [0.02 + f.u * 0.05, 1.03 - f.u * 0.05, clamp(f.right + 0.52 - f.u * 0.08, 0.3, 0.67)], aim: f => [-0.015, 0.75, lerp(f.hands, f.right, 0.62)], fov: 0.54, moon: [-0.25, 0.10, -1], size: 0.4 },
-  face: { name: 'Face', eye: f => [0.44 - f.u * 0.05, 1.19 + f.u * 0.03, 0.62 - f.u * 0.14], aim: f => [f.tall ? -0.27 : -0.315, 1.235, f.tall ? -0.07 : 0], fov: 0.46, moon: [-0.72, 0.12, -0.66], size: 0.24 },
-  behind: { name: 'Behind', eye: f => [-2.5 + f.u * 0.4, 1.75, 1.7 - f.u * 0.5], aim: () => [0.35, 0.88, -0.06], fov: 0.50, moon: [0.93, 0.02, -0.55], size: 0.30 },
-  over: { name: 'Above', eye: f => [-0.22 + f.u * 0.10, 2.05 - f.u * 0.18, 0.16], aim: f => [0.09, 0.74, f.hands * 0.5], fov: 0.52, moon: [0.2, 0.4, -1], size: 0.3 },
+  wide: { eye: f => [0.05 + f.u * 0.55, 1.0 + f.u * 0.12, f.tall ? 6.6 : 5.0], aim: f => [f.tall ? 0.12 : 0.36, f.tall ? 0.86 : 0.84, 0], fov: 0.52, moon: [-0.10, 0.20, -1], size: 0.235 },
+  hands: { eye: f => [0.02 + f.u * 0.05, 1.03 - f.u * 0.05, clamp(f.right + 0.52 - f.u * 0.08, 0.3, 0.67)], aim: f => [-0.015, 0.75, lerp(f.hands, f.right, 0.62)], fov: 0.54, moon: [-0.25, 0.10, -1], size: 0.4 },
+  face: { eye: f => [0.44 - f.u * 0.05, 1.19 + f.u * 0.03, 0.62 - f.u * 0.14], aim: f => [f.tall ? -0.27 : -0.315, 1.235, f.tall ? -0.07 : 0], fov: 0.46, moon: [-0.72, 0.12, -0.66], size: 0.24 },
+  behind: { eye: f => [-2.5 + f.u * 0.4, 1.75, 1.7 - f.u * 0.5], aim: () => [0.35, 0.88, -0.06], fov: 0.50, moon: [0.93, 0.02, -0.55], size: 0.30 },
+  over: { eye: f => [-0.22 + f.u * 0.10, 2.05 - f.u * 0.18, 0.16], aim: f => [0.09, 0.74, f.hands * 0.5], fov: 0.52, moon: [0.2, 0.4, -1], size: 0.3 },
 };
 export type ShotName = keyof typeof shots;
 const ORDER: ShotName[] = ['wide', 'hands', 'face', 'wide', 'over', 'behind', 'hands', 'face'];
 export interface PianistScene extends Scene { tint(hex: string): void }
 
-export async function mountPianist(canvas: HTMLCanvasElement, url: string, notesUrl: string, progress: (p: number) => void, onShot: (n: ShotName) => void): Promise<PianistScene> {
+export async function mountPianist(canvas: HTMLCanvasElement, url: string, notesUrl: string, progress: (p: number) => void, onShot: (n: ShotName) => void, lost: (e: Error) => void, leave: AbortSignal): Promise<PianistScene> {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) throw new Error('WebGL is off in this browser');
-  const [model, scores] = await Promise.all([loadModel(url, 3.5e6, progress), fetch(notesUrl).then(r => (r.ok ? r.json() : {}) as Promise<Record<string, number[]>>).catch((): Record<string, number[]> => ({}))]);
-  const st = createStage(gl, model, 1536), skyP = program(gl, 'void main(){vec2 v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0.,1.);}', SKY), sheetP = program(gl, SHEET_V, SHEET_F), empty = gl.createVertexArray();
+  const free = () => gl.getExtension('WEBGL_lose_context')?.loseContext();
+  const [model, scores] = await Promise.all([loadModel(url, 5.4e6, progress, leave), fetch(notesUrl, { signal: leave }).then(r => (r.ok ? r.json() : {}) as Promise<Record<string, number[]>>).catch((): Record<string, number[]> => ({}))]).catch(e => { free(); throw e; });
+  const st = createStage(gl, model, 1536), skyP = program(gl, FULL, SKY), sheetP = program(gl, SHEET_V, SHEET_F), empty = gl.createVertexArray();
   // The moon is painted once into a texture.
   const moonT = gl.createTexture(), mfb = gl.createFramebuffer(), mp = program(gl, 'void main(){vec2 v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0.,1.);}', MOON); gl.bindTexture(gl.TEXTURE_2D, moonT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1024, 1024, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.bindFramebuffer(gl.FRAMEBUFFER, mfb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, moonT, 0); gl.viewport(0, 0, 1024, 1024); gl.disable(gl.DEPTH_TEST); gl.useProgram(mp.p); gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.enable(gl.DEPTH_TEST); gl.generateMipmap(gl.TEXTURE_2D);
@@ -113,7 +114,8 @@ export async function mountPianist(canvas: HTMLCanvasElement, url: string, notes
   };
   let slow = 0, scale = 1; const unfit = fit(canvas, 1.6, (a, b, c) => { w = a; h = b; dpr = c * scale; if (scale < 1) { canvas.width = Math.round(a * dpr); canvas.height = Math.round(b * dpr); } });
   const stop = loop(canvas, (t, dt) => { frame(t, dt); if (dt > 0.034) { if (++slow > 60 && scale > 0.5) { scale *= 0.8; slow = 0; dpr *= 0.8; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); } } else slow = Math.max(0, slow - 0.5); });
+  const gone = (e: Event) => { e.preventDefault(); stop(); lost(new Error('The browser took the graphics memory back')); }; canvas.addEventListener('webglcontextlost', gone);
   progress(1); onShot(ORDER[0]);
   if (typeof location !== 'undefined' && /^(localhost|127\.)/.test(location.hostname)) (window as unknown as { __shot: (n: ShotName) => void }).__shot = n => { si = ORDER.indexOf(n); su = 0; len0 = 999; onShot(n); };
-  return { tint(hex) { tint = [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 1.6); }, destroy() { unfit(); stop(); gl.getExtension('WEBGL_lose_context')?.loseContext(); } };
+  return { tint(hex) { tint = [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 1.6); }, destroy() { canvas.removeEventListener('webglcontextlost', gone); unfit(); stop(); free(); } };
 }
