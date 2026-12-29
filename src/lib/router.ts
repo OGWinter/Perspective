@@ -33,4 +33,14 @@ async function change() {
   busy = false;
   if (read() !== shown) void change();
 }
+/** Runs a change that stays on the same page behind that page's transition. Ignored while another one is playing. */
+export async function flip(swap: () => void) {
+  if (busy) return;
+  busy = true;
+  const act = () => { swap(); flush(); };
+  if (reducedMotion()) act();
+  else { const c = transitionChoice(); await playTransition(c === 'mix' ? site.transitions[shown] : c, shown, shown, act); }
+  busy = false;
+  if (read() !== shown) void change();
+}
 addEventListener('hashchange', () => void change());

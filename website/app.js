@@ -152,31 +152,31 @@
   var PROPS = /* @__PURE__ */ new Set(["value", "checked", "muted"]);
   var cls = (v) => !v ? "" : typeof v === "string" ? v : Array.isArray(v) ? v.map(cls).filter(Boolean).join(" ") : Object.entries(v).filter((e) => e[1]).map((e) => e[0]).join(" ");
   var isGetter = (o, k) => !!Object.getOwnPropertyDescriptor(o, k)?.get;
-  function setAttr(el2, k, v) {
-    if (k === "class") el2.setAttribute("class", cls(v));
+  function setAttr(el3, k, v) {
+    if (k === "class") el3.setAttribute("class", cls(v));
     else if (k === "style" && v && typeof v === "object") {
       for (const [a, b] of Object.entries(v)) {
-        if (b == null) el2.style.removeProperty(a);
-        else el2.style.setProperty(a, String(b));
+        if (b == null) el3.style.removeProperty(a);
+        else el3.style.setProperty(a, String(b));
       }
-    } else if (PROPS.has(k)) el2[k] = v;
-    else if (v == null || v === false) el2.removeAttribute(k);
-    else el2.setAttribute(k, v === true ? "" : String(v));
+    } else if (PROPS.has(k)) el3[k] = v;
+    else if (v == null || v === false) el3.removeAttribute(k);
+    else el3.setAttribute(k, v === true ? "" : String(v));
   }
   function h(tag, props, ...kids) {
-    const el2 = SVG.has(tag) ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
+    const el3 = SVG.has(tag) ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
     for (const k in props) {
-      if (k === "ref") untrack(() => props[k](el2));
+      if (k === "ref") untrack(() => props[k](el3));
       else if (/^on[A-Z]/.test(k)) {
         const f = props[k];
-        el2.addEventListener(k.slice(2).toLowerCase(), (e) => {
+        el3.addEventListener(k.slice(2).toLowerCase(), (e) => {
           f(e);
         });
-      } else if (isGetter(props, k)) renderEffect(() => setAttr(el2, k, props[k]));
-      else setAttr(el2, k, props[k]);
+      } else if (isGetter(props, k)) renderEffect(() => setAttr(el3, k, props[k]));
+      else setAttr(el3, k, props[k]);
     }
-    kids.forEach((k) => insert(el2, k));
-    return el2;
+    kids.forEach((k) => insert(el3, k));
+    return el3;
   }
   var flat = (v) => v == null || typeof v === "boolean" ? [] : Array.isArray(v) ? v.flatMap(flat) : v instanceof Node ? [v] : [document.createTextNode(String(v))];
   function insert(parent, v) {
@@ -205,11 +205,11 @@
     else flat(v).forEach((n) => parent.appendChild(n));
   }
   var createComponent = (C, p) => untrack(() => C(p));
-  function render(f, el2) {
-    insert(el2, untrack(f));
+  function render(f, el3) {
+    insert(el3, untrack(f));
     flush();
     return () => {
-      el2.textContent = "";
+      el3.textContent = "";
     };
   }
   function For(p) {
@@ -263,7 +263,7 @@
       }
     }
   };
-  function loop(el2, frame) {
+  function loop(el3, frame) {
     let raf = 0, last = 0, seen = false, dead = false;
     const tick = (now2) => {
       raf = 0;
@@ -280,7 +280,7 @@
       last = 0;
       want();
     }, { rootMargin: "-1px" });
-    io2.observe(el2);
+    io2.observe(el3);
     const vis = () => {
       last = 0;
       want();
@@ -309,14 +309,14 @@
   }
   var pointer = { x: -1, y: -1, moved: 0, down: false };
   if (typeof window !== "undefined") {
-    const set = (e) => {
+    const set2 = (e) => {
       pointer.x = e.clientX;
       pointer.y = e.clientY;
       pointer.moved = performance.now();
     };
-    addEventListener("pointermove", set, { passive: true });
+    addEventListener("pointermove", set2, { passive: true });
     addEventListener("pointerdown", (e) => {
-      set(e);
+      set2(e);
       pointer.down = true;
     }, { passive: true });
     addEventListener("pointerup", () => {
@@ -336,6 +336,8 @@
     pianist: "models/pianist.glb",
     /** What the pianist's fingers play: the real notes of each built-in tape. */
     notes: "audio/notes.json",
+    /** What only the first prototype uses: the android, the person at the wall, and the faces and hands in it. */
+    prototype1: { android: "models/android.glb", walker: "models/walker.glb", shapes: "models/shapes.json" },
     /** Empty = the built-in synthesised sound. Put a file you own here (say 'audio/wall.mp3') to loop that at the wall instead. */
     wallSound: "",
     links: {
@@ -571,36 +573,58 @@
     busy = false;
     if (read() !== shown) void change();
   }
+  async function flip(swap) {
+    if (busy) return;
+    busy = true;
+    const act = () => {
+      swap();
+      flush();
+    };
+    if (reducedMotion()) act();
+    else {
+      const c = transitionChoice();
+      await playTransition(c === "mix" ? site.transitions[shown] : c, shown, shown, act);
+    }
+    busy = false;
+    if (read() !== shown) void change();
+  }
   addEventListener("hashchange", () => void change());
 
   // src/lib/decode.ts
   var SET = "ABCDEFGHKMNPRSTVXYZ0123456789/<>=+*#";
-  function decode(el2, text, delay = 0, ms = 520) {
+  function decode(el3, text, delay = 0, ms = 520) {
     if (reducedMotion()) {
-      el2.textContent = text;
+      el3.textContent = text;
       return () => {
       };
     }
     let raf = 0;
     const t0 = performance.now() + delay;
-    el2.textContent = " ";
+    el3.textContent = " ";
     const tick = (now2) => {
       const p = (now2 - t0) / ms;
       if (p >= 1) {
-        el2.textContent = text;
+        el3.textContent = text;
         return;
       }
       if (p > 0) {
         const n = Math.floor(p * text.length);
         let s = text.slice(0, n);
         for (let i = n; i < Math.min(text.length, n + 7); i++) s += text[i] === " " ? " " : SET[Math.floor(Math.random() * SET.length)];
-        el2.textContent = s;
+        el3.textContent = s;
       }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }
+
+  // src/lib/version.ts
+  var [version, set] = createSignal(store.get("prototype") === "1" ? 1 : 2);
+  var setVersion = (v) => {
+    set(v);
+    store.set("prototype", String(v));
+  };
 
   // src/content/music.ts
   var tracks = [
@@ -902,6 +926,7 @@
     donate: `open /donate  mode test  via ${site.transitions.donate}`,
     contact: `open /contact  fields 4  via ${site.transitions.contact}`
   };
+  var first = { note: "The name, a billboard, an android thinking", code: `open /me  load android.glb  via ${site.transitions.me}` };
   function Nav() {
     const [open, setOpen] = createSignal(false);
     let btn, panel;
@@ -911,21 +936,21 @@
       document.getElementById("main")?.toggleAttribute("inert", o);
       if (!o)
         return;
-      const stops = lines.map((l, i) => decode(l, code[routes[i].name], 240 + i * 70, 620));
+      const stops = lines.map((l, i) => decode(l, i === 0 && version() === 1 ? first.code : code[routes[i].name], 240 + i * 70, 620));
       panel.querySelector("a")?.focus({ preventScroll: true });
       const key = (e) => {
-        const items = [...panel.querySelectorAll("a")], at2 = items.indexOf(document.activeElement);
+        const items = [...panel.querySelectorAll("a")], at3 = items.indexOf(document.activeElement);
         if (e.key === "Escape") {
           setOpen(false);
           btn.focus();
         }
         if (e.key === "ArrowDown") {
           e.preventDefault();
-          items[(at2 + 1) % items.length].focus();
+          items[(at3 + 1) % items.length].focus();
         }
         if (e.key === "ArrowUp") {
           e.preventDefault();
-          items[(at2 - 1 + items.length) % items.length].focus();
+          items[(at3 - 1 + items.length) % items.length].focus();
         }
       };
       addEventListener("keydown", key);
@@ -935,7 +960,7 @@
       };
     });
     return h("header", { class: "fixed inset-x-0 top-0 z-50 flex items-start justify-between gap-2 p-3 sm:p-4 pointer-events-none" }, createComponent(Show, { get when() {
-      return route() !== "404";
+      return route() !== "404" && version() === 2;
     }, get fallback() {
       return h("span", {});
     }, get children() {
@@ -971,7 +996,7 @@
         return route() === r.name ? "page" : void 0;
       }, get style() {
         return { "--c": r.color, "--k": r.ink, "--i": i() };
-      }, onClick: () => setOpen(false) }, h("span", { class: "slat-name" }, () => r.label), h("span", { class: "slat-side" }, h("span", {}, () => r.note), h("code", { "aria-hidden": "true", ref: (e) => {
+      }, onClick: () => setOpen(false) }, h("span", { class: "slat-name" }, () => r.label), h("span", { class: "slat-side" }, h("span", {}, () => r.name === "me" && version() === 1 ? first.note : r.note), h("code", { "aria-hidden": "true", ref: (e) => {
         lines[i()] = e;
       } }, () => code[r.name])));
     } })));
@@ -1257,10 +1282,10 @@
     } }));
   }
   function Cover(p) {
-    let el2;
-    onSettled(() => mountCover(el2, p.kind));
+    let el3;
+    onSettled(() => mountCover(el3, p.kind));
     return h("canvas", { ref: (e) => {
-      el2 = e;
+      el3 = e;
     }, get class() {
       return p.class ?? "block size-full";
     }, "aria-hidden": "true" });
@@ -1300,6 +1325,23 @@
         return transitionChoice() === v ? "true" : "false";
       }, onClick: () => chooseTransition(v) }, l);
     } })))));
+  }
+
+  // src/components/VersionToggle.tsx
+  function VersionToggle() {
+    const next2 = () => version() === 2 ? 1 : 2;
+    return createComponent(Show, { get when() {
+      return route() === "me" || route() === "404";
+    }, get children() {
+      return h("button", { type: "button", get class() {
+        return ["version", { "at-wall": route() === "404", two: version() === 2 }];
+      }, get "aria-label"() {
+        return `Prototype ${version()} is showing. Switch to prototype ${next2()}`;
+      }, onClick: () => {
+        const v = next2();
+        void flip(() => setVersion(v));
+      } }, h("span", {}, "Prototype"), h("i", { "aria-hidden": "true" }, h("b", {}, "1"), h("b", {}, "2")));
+    } });
   }
 
   // src/scenes/cynosure.ts
@@ -1354,7 +1396,7 @@
         label.style.opacity = s ? "1" : "0";
       }
     };
-    const set = (m, s, t) => {
+    const set2 = (m, s, t) => {
       mood = m;
       until = t + s;
       if (m !== "scan") {
@@ -1379,7 +1421,7 @@
         gx = Math.random() * innerWidth;
         gy = Math.random() * innerHeight;
       }
-      set("roam", 5 + Math.random() * 5, t);
+      set2("roam", 5 + Math.random() * 5, t);
     };
     let words = [], looked = 0;
     const box = document.createRange();
@@ -1425,10 +1467,10 @@
       }
     };
     const name = (e) => {
-      const el2 = e?.closest("a,button,input,textarea,h1,h2,[role=tab],canvas,p");
-      if (!el2) return "";
-      const kind = el2.tagName === "A" ? "link" : /BUTTON/.test(el2.tagName) ? "button" : /INPUT|TEXTAREA/.test(el2.tagName) ? "input" : el2.tagName === "CANVAS" ? "picture" : "text";
-      const s = kind === "input" || kind === "picture" ? "" : (el2.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 22);
+      const el3 = e?.closest("a,button,input,textarea,h1,h2,[role=tab],canvas,p");
+      if (!el3) return "";
+      const kind = el3.tagName === "A" ? "link" : /BUTTON/.test(el3.tagName) ? "button" : /INPUT|TEXTAREA/.test(el3.tagName) ? "input" : el3.tagName === "CANVAS" ? "picture" : "text";
+      const s = kind === "input" || kind === "picture" ? "" : (el3.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 22);
       return s ? `${kind}: ${s}` : kind;
     };
     const tick = (now2) => {
@@ -1446,10 +1488,10 @@
       energy *= Math.exp(-dt * 0.55);
       calm -= dt;
       const px = pointer.x, py = pointer.y, dist = Math.hypot(px - x, py - y);
-      if ((mood === "roam" || mood === "perch") && energy > 2600 && calm < 0 && px >= 0) set("chase", 6, t);
+      if ((mood === "roam" || mood === "perch") && energy > 2600 && calm < 0 && px >= 0) set2("chase", 6, t);
       if (mood === "roam") {
         if (Math.hypot(tx - x, ty - y) < 26 || t > until) {
-          if (Math.random() < 0.72) set("perch", 2.5 + Math.random() * 4.5, t);
+          if (Math.random() < 0.72) set2("perch", 2.5 + Math.random() * 4.5, t);
           else wander(t);
         }
       } else if (mood === "perch") {
@@ -1465,10 +1507,10 @@
         gx = px;
         gy = py;
         if (dist < 150) {
-          set("scan", 3.4, t);
+          set2("scan", 3.4, t);
           const e = document.elementFromPoint(px, py);
-          const el2 = e?.closest("a,button,input,textarea,h1,h2,[role=tab],p");
-          const b = el2?.getBoundingClientRect();
+          const el3 = e?.closest("a,button,input,textarea,h1,h2,[role=tab],p");
+          const b = el3?.getBoundingClientRect();
           focus = b && b.width < innerWidth * 0.75 && b.height < innerHeight * 0.5 ? b : null;
           say("");
         } else if (t > until) {
@@ -2142,19 +2184,19 @@ void main(){float e=sp(vT.x,vT.y,uAge.x)+sp(vT.z,vT.w,uAge.y);float w=1.-vS*vS*.
     const waves = Array.from({ length: 5 }, () => [0, 0, 0, 9]);
     let ages = [9, 9], wi = 0;
     const fire = (which = Math.floor(Math.random() * count), reach = 1) => {
-      const at2 = new Float32Array(count).fill(99);
-      at2[which] = 0;
+      const at3 = new Float32Array(count).fill(99);
+      at3[which] = 0;
       const open = [which], done = new Uint8Array(count);
       while (open.length) {
         let b = 0;
-        for (let i = 1; i < open.length; i++) if (at2[open[i]] < at2[open[b]]) b = i;
+        for (let i = 1; i < open.length; i++) if (at3[open[i]] < at3[open[b]]) b = i;
         const u = open.splice(b, 1)[0];
         if (done[u]) continue;
         done[u] = 1;
         for (const [v, d] of near[u]) {
-          const t = at2[u] + d / 1.25 + 0.012;
-          if (t < at2[v] && t < reach) {
-            at2[v] = t;
+          const t = at3[u] + d / 1.25 + 0.012;
+          if (t < at3[v] && t < reach) {
+            at3[v] = t;
             open.push(v);
           }
         }
@@ -2162,12 +2204,12 @@ void main(){float e=sp(vT.x,vT.y,uAge.x)+sp(vT.z,vT.w,uAge.y);float w=1.-vS*vS*.
       for (let i = 0; i < links; i++) {
         lt[i * 4 + 2] = lt[i * 4];
         lt[i * 4 + 3] = lt[i * 4 + 1];
-        lt[i * 4] = at2[E[i * 2]];
-        lt[i * 4 + 1] = at2[E[i * 2 + 1]];
+        lt[i * 4] = at3[E[i * 2]];
+        lt[i * 4 + 1] = at3[E[i * 2 + 1]];
       }
       for (let i = 0; i < count; i++) {
         pt[i * 2 + 1] = pt[i * 2];
-        pt[i * 2] = at2[i];
+        pt[i * 2] = at3[i];
       }
       ages = [0, ages[0]];
       waves[wi] = [P[which * 3], P[which * 3 + 1], P[which * 3 + 2], 0];
@@ -2418,8 +2460,8 @@ float a=vA*(1.-smoothstep(.55,1.,abs(vX))*.6)*mix(1.,.35,smoothstep(.75,1.,vC.r)
         gl.enableVertexAttribArray(slot);
         gl.vertexAttribPointer(slot, size[a.type], a.componentType, !!a.normalized, v.byteStride ?? 0, 0);
       };
-      const at2 = pr.attributes, tg = pr.targets?.[0];
-      [at2.POSITION, at2.NORMAL, at2.COLOR_0, at2.TEXCOORD_0, tg?.POSITION, tg?.NORMAL, at2.TEXCOORD_1].forEach((a, i) => put(i, a));
+      const at3 = pr.attributes, tg = pr.targets?.[0];
+      [at3.POSITION, at3.NORMAL, at3.COLOR_0, at3.TEXCOORD_0, tg?.POSITION, tg?.NORMAL, at3.TEXCOORD_1].forEach((a, i) => put(i, a));
       const ia = J.accessors[pr.indices];
       buf(gl.ELEMENT_ARRAY_BUFFER, ia.bufferView);
       const m = J.materials[pr.material], q = m.pbrMetallicRoughness;
@@ -2622,12 +2664,12 @@ float a=vA*(1.-smoothstep(.55,1.,abs(vX))*.6)*mix(1.,.35,smoothstep(.75,1.,vC.r)
     const quit = loop(canvas2, (_, dt) => {
       if (dead || only) return;
       const r = canvas2.getBoundingClientRect(), seen = pointer.x >= 0 && pointer.moved > 0;
-      let at2 = null;
+      let at3 = null;
       if (seen) {
         const px = (pointer.x - r.left - eyeX * W) * mm, py = (r.top + eyeY * H - pointer.y) * mm;
-        at2 = [clamp(Math.atan(px / 520) / rad, -15, 15), clamp(Math.atan(py / 520) / rad, -10, 9)];
+        at3 = [clamp(Math.atan(px / 520) / rad, -15, 15), clamp(Math.atan(py / 520) / rad, -10, 9)];
       }
-      face2 = think(dt, { at: at2, still: seen ? (performance.now() - pointer.moved) / 1e3 : 9, light: clamp(-face2.x / 14) });
+      face2 = think(dt, { at: at3, still: seen ? (performance.now() - pointer.moved) / 1e3 : 9, light: clamp(-face2.x / 14) });
       lit = rm ? 1 : damp(lit, 1, 1.6, dt);
       draw();
       if (dt > 0.034) {
@@ -2818,11 +2860,11 @@ c+=em;o=vec4(done(c,gl_FragCoord.xy),1.);}
     }), J = model.J, X = J.extras, bin = model.bin;
     const progs = [0, 1, 2, 3].map((k) => program(gl, VS3, `#define K ${k}
 ${LIB}${FS2}`)), dep = program(gl, DEPTH, "void main(){}"), bg = program(gl, FULL, LIB + BG), glow = program(gl, GV, LIB + GF);
-    const size = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, at2 = ["POSITION", "NORMAL", "COLOR_0", "TEXCOORD_0"];
+    const size = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, at3 = ["POSITION", "NORMAL", "COLOR_0", "TEXCOORD_0"];
     const parts = J.nodes.map((nd) => {
       const pr = J.meshes[nd.mesh].primitives[0], vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
-      [...at2, pr.attributes._SOFT !== void 0 ? "_SOFT" : "_DIR"].forEach((k, i) => {
+      [...at3, pr.attributes._SOFT !== void 0 ? "_SOFT" : "_DIR"].forEach((k, i) => {
         const ai = pr.attributes[k];
         if (ai === void 0) return;
         const a = J.accessors[ai], v = J.bufferViews[a.bufferView];
@@ -3116,9 +3158,596 @@ ${LIB}${FS2}`)), dep = program(gl, DEPTH, "void main(){}"), bg = program(gl, FUL
     } }), h("span", {}, () => coarse() ? "Swipe sideways to look around" : "Drag to look around"))));
   }
 
+  // src/prototype1/stage.ts
+  async function loadModel2(url, size, progress) {
+    const res = await fetch(url);
+    if (!res.ok || !res.body) throw new Error("The 3D model did not load");
+    const total = Number(res.headers.get("content-length")) || size, rd = res.body.getReader(), parts = [];
+    let got = 0;
+    for (; ; ) {
+      const { done, value } = await rd.read();
+      if (done) break;
+      parts.push(value);
+      got += value.length;
+      progress(clamp(got / total, 0, 0.98));
+    }
+    let file = new Uint8Array(got);
+    parts.reduce((o, b) => (file.set(b, o), o + b.length), 0);
+    if (url.endsWith(".json")) {
+      const raw = Uint8Array.from(atob(JSON.parse(new TextDecoder().decode(file))[0]), (c) => c.charCodeAt(0));
+      file = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+    }
+    const jl = new DataView(file.buffer).getUint32(12, true);
+    return { J: JSON.parse(new TextDecoder().decode(file.subarray(20, 20 + jl))), bin: file.subarray(28 + jl) };
+  }
+  var KIND2 = { ceramic: 1, shell: 9, brain: 2, lens: 3, glass: 4, wire_black: 5, wire_orange: 5, wire_lime: 5, wire_white: 5, ivory: 6, ebony: 6, lacquer: 7, shirt: 8, glow: 10 };
+  var VS4 = `in vec3 aP;in vec3 aN;in vec4 aC;in vec2 aU;uniform mat4 uM,uVP,uL;uniform int uBend;uniform float uK[88];uniform vec3 uS,uE,uW;uniform float uT,uFlip;out vec3 vP,vN,vO;out vec4 vS;out float vA,vU;
+vec3 lim(float f){float a=.40,b=.64,m=.52;vec3 p0=mix(uS,uE,a/m),p1=mix(uE,uW,(b-m)/(1.-m));if(f<a)return mix(uS,uE,f/m);if(f>b)return mix(uE,uW,(f-m)/(1.-m));float t=(f-a)/(b-a);return mix(mix(p0,uE,t),mix(uE,p1,t),t);}
+void main(){vec3 p=aP,n=aN;vU=aU.x;
+if(uBend==1){int k=int(aU.x+.5)-21;p.y-=uK[k]*.0105*clamp((.15-p.x)/.15,0.,1.);}
+if(uBend==2){float f=aU.x;vec3 c=lim(f),t=normalize(lim(min(f+.02,1.))-lim(max(f-.02,0.)));vec3 b=normalize(cross(uE-uS,uW-uE)),d=cross(t,b);p=c+b*aP.x+d*aP.z;n=normalize(b*aN.x+d*aN.z);}
+if(uBend==3){float f=aU.x*aU.x;p.x+=f*.020*sin(uT*1.1+p.z*7.);p.z+=f*.008*sin(uT*.8+p.y*5.);}
+vO=aP;vec4 w=uM*vec4(p,1.);w.y*=uFlip;vP=w.xyz;vN=mat3(uM)*n;vN.y*=uFlip;vA=aC.r;vS=uL*vec4(vP+normalize(vN)*.004,1.);gl_Position=uVP*w;}`;
+  var FS3 = `in vec3 vP,vN,vO;in vec4 vS;in float vA,vU;uniform vec3 uCam,uCol,uKey,uKeyC,uRimA,uRimAC,uRimB,uRimBC,uLo,uHi,uSoft,uGlow;uniform float uT,uMet,uRou,uHead,uShT,uPulse,uDim,uView;uniform int uKind;uniform vec4 uWave[5];uniform highp sampler2DShadow uSh;out vec4 o;
+float shadow(){vec3 s=vS.xyz*.5+.5;if(s.z>1.||abs(vS.x)>1.||abs(vS.y)>1.)return 1.;float a=0.;for(int i=0;i<9;i++){vec2 f=vec2(i%3-1,i/3-1)*1.5*uShT;a+=texture(uSh,vec3(s.xy+f,s.z-.0016));}return a/9.;}
+float bx(vec3 r,vec3 d,vec2 z,float s){vec3 x=normalize(cross(vec3(0,1,0),d)),y=cross(d,x);float k=dot(r,d);vec2 q=vec2(dot(r,x),dot(r,y))/max(k,.001);return k>0.?smoothstep(z.x+s,z.x-s,abs(q.x))*smoothstep(z.y+s,z.y-s,abs(q.y)):0.;}
+vec3 env(vec3 r,float ro){float s=.05+ro*.75,m=1./(1.+ro*2.2);vec3 c=mix(uLo,uHi,smoothstep(-.6,.8,r.y));c+=uSoft*bx(r,normalize(uKey),vec2(.45,.32),s)*m;c+=uRimAC*.55*bx(r,normalize(uRimA),vec2(.10,.9),s)*m;c+=uRimBC*.55*bx(r,normalize(uRimB),vec2(.12,.9),s)*m;return c;}
+vec3 lit(vec3 N,vec3 V,vec3 L,vec3 lc,vec3 al,float me,float ro){vec3 H=normalize(L+V);float nl=max(dot(N,L),0.),nv=max(dot(N,V),.02),nh=max(dot(N,H),0.),a=ro*ro,a2=a*a,dd=nh*nh*(a2-1.)+1.,D=a2/(3.1416*dd*dd),k=(ro+1.)*(ro+1.)/8.,G=1./((nl*(1.-k)+k)*(nv*(1.-k)+k)*4.);vec3 F0=mix(vec3(.04),al,me),F=F0+(1.-F0)*pow(1.-max(dot(H,V),0.),5.);return (al*(1.-me)*(1.-F)/3.1416+min(D*G,40.)*F)*lc*nl;}
+/* Panel seams and small print, drawn in the model's own space so they stay razor sharp. */
+float seg(vec2 p,vec2 a,vec2 b){vec2 d=b-a,q=p-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
+float seam(vec3 p){float x=abs(p.x),g=9.;if(uHead<1.5){if(p.z<.0)g=min(g,abs(p.z+.52+.18*p.y));if(p.z<.10&&p.y<-.20)g=min(g,abs(p.y+.36-.5*(p.z)));if(p.z>.4&&p.y>.2)g=min(g,max(x-.0,abs(p.y-.34)-.03)+.0);if(p.z>.3){vec2 q=vec2(x-.30,p.y+.135);g=min(g,seg(q,vec2(0.,0.),vec2(.10,.045)));}return g;}
+float cp=length(p*vec3(sign(p.x),1.,1.)-vec3(.98,-2.10,-.36))-.455;g=abs(cp);if(p.z>0.&&cp>0.)g=min(g,abs(x-(.105+.10*clamp(-1.75-p.y,0.,1.))));if(cp>0.)g=min(g,abs(p.y+2.62-.25*x));if(cp>0.&&p.z>-.1){vec2 q=vec2(x,p.y);g=min(g,min(abs(length(q-vec2(.26,-1.93))-.020),abs(length(q-vec2(.60,-1.96))-.020)));}if(cp<0.)g=min(g,abs(length(p*vec3(sign(p.x),1.,1.)-vec3(1.34,-2.02,-.20))-.17));return g;}
+float print_(vec3 p){if(p.z<0.)return 0.;vec2 q=p.xy-vec2(.33,-2.12);float b=step(0.,q.x)*step(q.x,.30)*step(0.,q.y)*step(q.y,.055);float i=floor(q.x*150.);b*=step(.42,fract(sin(i*12.9898)*43758.5453));vec2 r=p.xy-vec2(-.34,-2.09);float t=step(abs(r.x),.014)*step(abs(r.y),.05)+step(abs(r.y),.014)*step(abs(r.x),.05);return clamp(b+t,0.,1.);}
+void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);if(dot(N,V)<0.&&uKind!=4)N=reflect(N,V);vec3 al=uCol;float me=uMet,ro=uRou,ao=vA;vec3 em=vec3(0);
+if((uKind==1||uKind==9)&&uHead>.5){float g=seam(vO),w=min(fwidth(g),.012);float l=1.-smoothstep(.0035,.0035+w*1.2,g);al*=1.-.88*l;ao*=1.-.4*l;if(uKind==9)em+=vec3(1.,.27,.03)*l*.0;if(uKind==1){if(uHead>1.5)al=mix(al,vec3(.02),print_(vO));else{/* lips: a warmer, slightly glossier porcelain */float x=abs(vO.x),my=-.3585-.30*x*x;float y=vO.y-my;float e=(1.-smoothstep(.95,1.12,length(vec2(x/.112,y>0.?y/.040:y/.062))))*step(.5,vO.z);al=mix(al,vec3(.60,.20,.17),e*.72);ro=mix(ro,.24,e);vec2 k=vec2(x-.31,vO.y+.10);al=mix(al,al*vec3(1.,.80,.74),exp(-dot(k*vec2(5.,8.),k*vec2(5.,8.)))*.55*step(.2,vO.z));}}}
+if(uKind==2){float t=0.;for(int i=0;i<5;i++){float d=distance(vO,uWave[i].xyz),a=uWave[i].w;if(a<2.5){float q=(d-a*1.05)/.075;t+=exp(-q*q)*exp(-a*1.7)+.55*exp(-d*d*26.)*exp(-a*4.5);}}float v=abs(sin(vO.x*31.+3.*sin(vO.z*17.)+2.*sin(vO.y*23.)))*abs(sin(vO.z*29.+3.*sin(vO.y*19.)+1.7*sin(vO.x*13.)));float th=1.-smoothstep(.0,.16,v);em=uGlow*t*(.32+2.6*th)+uGlow*th*.030;al*=.35+.5*ao;ao*=.75;}
+if(uKind==3){/* the eye: porcelain white, graphite iris, a thin lit ring. It never moves. */vec3 e=vec3(sign(vO.x)*.215,.036,.572),d=normalize(vO-e);vec3 g=normalize(vec3(-sign(vO.x)*.03,-.14,1.));float a=acos(clamp(dot(d,g),-1.,1.));vec3 t=d-g*dot(d,g);float an=atan(t.y,t.x);float w=fwidth(a);float ir=1.-smoothstep(.40-w,.40+w,a),pu=1.-smoothstep(.155-w,.155+w,a);float f=.5+.5*sin(an*46.+3.*sin(an*7.));al=mix(vec3(.66,.67,.70),mix(vec3(.030,.045,.07),vec3(.12,.17,.24),f*smoothstep(.40,.17,a)),ir);al=mix(al,vec3(.003),pu);al*=1.-.75*smoothstep(-.02,.16,d.y+.0);em=uGlow*(smoothstep(.030,.0,abs(a-.29))*.85+smoothstep(.02,.0,abs(a-.40))*.10);ro=.07;}
+if(uKind==5){float a=(vU-.5)/3.*0.;a=clamp((vU-.0),0.,1.);float q=(a-uPulse*.52)/.018;em=uCol*.10+(uGlow*1.2+.35)*exp(-q*q)*step(uPulse,1.4)*1.6;}
+if(uKind==10)em=uCol*(.62+.16*sin(uT*2.6));
+if(uKind==8){float l=step(fract((vO.y-1.05)*42.),.10);al*=1.-.55*l*step(1.04,vO.y);}
+float sh=shadow();vec3 c=lit(N,V,normalize(uKey),uKeyC*sh,al,me,ro)+lit(N,V,normalize(uRimA),uRimAC,al,me,ro)+lit(N,V,normalize(uRimB),uRimBC,al,me,ro);
+if(uKind==1){vec3 K=normalize(uKey);float w=max((dot(N,K)+.35)/1.35,0.)-max(dot(N,K),0.);c+=al*vec3(1.,.72,.62)*uKeyC*w*.10*mix(.5,1.,sh);vec3 H=normalize(K+V);c+=uKeyC*pow(max(dot(N,H),0.),420.)*.55*sh;}
+vec3 F0=mix(vec3(.04),al,me),R=reflect(-V,N),F=F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-max(dot(N,V),0.),5.);
+if(uKind==4){float f=pow(1.-abs(dot(N,V)),2.6);vec3 s=env(reflect(-V,N),.02);float a=clamp(.015+f*.55+dot(s,vec3(.055)),0.,.85);vec3 g=mix(uHi*1.1+.05,vec3(.85,.95,1.),f)*(.25+f)+s*.55;g=g*(2.51*g+.03)/(g*(2.43*g+.59)+.14);o=vec4(pow(g,vec3(1./2.2))*a,a)*uDim;return;}
+c+=(al*(1.-me)*env(N,1.)*.45+env(R,ro)*F*.9)*ao*mix(.6,1.,sh);
+if(uView==1.){float h=.5+.5*dot(N,normalize(vec3(-.4,.7,.55)));c=vec3(.9)*mix(vec3(.25,.28,.5),vec3(1.),h)*ao*mix(.7,1.,sh)*.8;}
+c+=em;c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2))*uDim,1.);}`;
+  var DV3 = VS4.replace(/out vec3 vP,vN,vO;out vec4 vS;out float vA,vU;/, "vec3 vP,vN,vO;vec4 vS;float vA,vU;");
+  var NV2 = `layout(location=0) in vec3 aA;layout(location=1) in vec3 aB;layout(location=2) in vec4 aT;uniform mat4 uM,uVP;uniform vec2 uR;uniform float uFlip,uPx,uBi;out float vK;out vec4 vT;out float vS;
+void main(){float k=float(gl_VertexID/2),s=float(gl_VertexID%2)*2.-1.;vec4 a=uM*vec4(aA,1.),b=uM*vec4(aB,1.);a.y*=uFlip;b.y*=uFlip;vec4 A=uVP*a,B=uVP*b;vec2 d=normalize((B.xy/B.w-A.xy/A.w)*uR+1e-5);vec4 P=mix(A,B,k);P.xy+=vec2(-d.y,d.x)*s*uPx/uR*P.w*2.;P.z-=uBi*P.w;gl_Position=P;vK=k;vT=aT;vS=s;}`;
+  var NF2 = `in float vK,vS;in vec4 vT;uniform vec2 uAge;uniform vec3 uGlow;uniform float uDim;out vec4 o;float sp(float a,float b,float t){if(min(a,b)>50.)return 0.;float q=t-mix(a,b,vK);return (exp(-q*q*900.)*1.5+.55*step(0.,q)*exp(-q*5.))*exp(-t*.55);}
+void main(){float e=sp(vT.x,vT.y,uAge.x)+sp(vT.z,vT.w,uAge.y);float w=1.-vS*vS*.75;o=vec4((uGlow*(.20+e*1.7)+vec3(1.)*e*e*.55)*w*uDim,0.);}`;
+  var PV2 = `layout(location=0) in vec3 aA;layout(location=2) in vec2 aT;uniform mat4 uM,uVP;uniform vec2 uAge,uR;uniform float uFlip,uPx,uBi;out float vE;void main(){vec4 a=uM*vec4(aA,1.);a.y*=uFlip;gl_Position=uVP*a;gl_Position.z-=uBi*1.3*gl_Position.w;float e=0.;float x=uAge.x-aT.x,y=uAge.y-aT.y;if(aT.x<50.&&x>0.)e+=exp(-x*5.5);if(aT.y<50.&&y>0.)e+=exp(-y*5.5);vE=e;gl_PointSize=uPx*(2.2+7.*min(e,1.));}`;
+  var PF2 = `in float vE;uniform vec3 uGlow;uniform float uDim;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;float c=exp(-r*5.);o=vec4((mix(uGlow,vec3(1.),min(vE,1.)*c)*c*(.40+1.9*vE))*uDim,0.);}`;
+  var ident2 = () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  function createStage2(gl, model, shadowSize = 1536) {
+    const main = program(gl, VS4, FS3), dep = program(gl, DV3, "void main(){}"), link = program(gl, NV2, NF2), dot = program(gl, PV2, PF2);
+    const { J, bin } = model;
+    const prims = [], rest = {};
+    const size = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+    J.nodes.forEach((nd) => {
+      rest[nd.name] = nd.matrix ? new Float32Array(nd.matrix) : ident2();
+      J.meshes[nd.mesh].primitives.forEach((pr) => {
+        const vao = gl.createVertexArray();
+        gl.bindVertexArray(vao);
+        ["POSITION", "NORMAL", "COLOR_0", "TEXCOORD_0"].forEach((k, i) => {
+          const ai = pr.attributes[k];
+          if (ai === void 0) {
+            gl.vertexAttrib4f(i, 0, 0, 0, 1);
+            return;
+          }
+          const a = J.accessors[ai], v = J.bufferViews[a.bufferView];
+          gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+          gl.bufferData(gl.ARRAY_BUFFER, bin.subarray(v.byteOffset, v.byteOffset + v.byteLength), gl.STATIC_DRAW);
+          gl.enableVertexAttribArray(i);
+          gl.vertexAttribPointer(i, size[a.type], a.componentType, a.componentType !== gl.FLOAT, v.byteStride ?? 0, 0);
+        });
+        const ia = J.accessors[pr.indices], iv = J.bufferViews[ia.bufferView];
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bin.subarray(iv.byteOffset, iv.byteOffset + iv.byteLength), gl.STATIC_DRAW);
+        const m = J.materials[pr.material], q = m.pbrMetallicRoughness;
+        prims.push({ node: nd.name, mat: m.name, vao, n: ia.count, type: ia.componentType, col: q.baseColorFactor.slice(0, 3), met: q.metallicFactor, rou: q.roughnessFactor, kind: KIND2[m.name] ?? 0, bend: nd.name === "keys" ? 1 : nd.name.startsWith("sleeve") ? 2 : nd.name === "tails" ? 3 : 0, head: nd.name === "head" ? 1 : nd.name === "bust" ? 2 : 0 });
+      });
+    });
+    gl.bindVertexArray(null);
+    const tex = gl.createTexture(), fb = gl.createFramebuffer();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, shadowSize, shadowSize);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex, 0);
+    gl.drawBuffers([gl.NONE]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.enable(gl.DEPTH_TEST);
+    const nn = J.extras.neurons, P = nn.p, E = nn.e, count = P.length / 3, links = E.length / 2, near = Array.from({ length: count }, () => []);
+    for (let i = 0; i < E.length; i += 2) {
+      const a = E[i], b = E[i + 1], d = Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]);
+      near[a].push([b, d]);
+      near[b].push([a, d]);
+    }
+    const seg = new Float32Array(links * 6), lt = new Float32Array(links * 4).fill(99), pt = new Float32Array(count * 2).fill(99);
+    for (let i = 0; i < links; i++) for (let k = 0; k < 3; k++) {
+      seg[i * 6 + k] = P[E[i * 2] * 3 + k];
+      seg[i * 6 + 3 + k] = P[E[i * 2 + 1] * 3 + k];
+    }
+    const lvao = gl.createVertexArray(), lb = gl.createBuffer(), pvao = gl.createVertexArray(), pb = gl.createBuffer();
+    gl.bindVertexArray(lvao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, seg, gl.STATIC_DRAW);
+    for (const i of [0, 1]) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, i * 12);
+      gl.vertexAttribDivisor(i, 1);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, lb);
+    gl.bufferData(gl.ARRAY_BUFFER, lt, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(2, 1);
+    gl.bindVertexArray(pvao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, pb);
+    gl.bufferData(gl.ARRAY_BUFFER, pt, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+    const waves = Array.from({ length: 5 }, () => [0, 0, 0, 9]);
+    let ages = [9, 9], wi = 0;
+    const fire = (which = Math.floor(Math.random() * count), reach = 1) => {
+      const at3 = new Float32Array(count).fill(99);
+      at3[which] = 0;
+      const open = [which], done = new Uint8Array(count);
+      while (open.length) {
+        let b = 0;
+        for (let i = 1; i < open.length; i++) if (at3[open[i]] < at3[open[b]]) b = i;
+        const u = open.splice(b, 1)[0];
+        if (done[u]) continue;
+        done[u] = 1;
+        for (const [v, d] of near[u]) {
+          const t = at3[u] + d / 1.25 + 0.012;
+          if (t < at3[v] && t < reach) {
+            at3[v] = t;
+            open.push(v);
+          }
+        }
+      }
+      for (let i = 0; i < links; i++) {
+        lt[i * 4 + 2] = lt[i * 4];
+        lt[i * 4 + 3] = lt[i * 4 + 1];
+        lt[i * 4] = at3[E[i * 2]];
+        lt[i * 4 + 1] = at3[E[i * 2 + 1]];
+      }
+      for (let i = 0; i < count; i++) {
+        pt[i * 2 + 1] = pt[i * 2];
+        pt[i * 2] = at3[i];
+      }
+      ages = [0, ages[0]];
+      waves[wi] = [P[which * 3], P[which * 3 + 1], P[which * 3 + 2], 0];
+      wi = (wi + 1) % 5;
+      gl.bindBuffer(gl.ARRAY_BUFFER, lb);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, lt);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pb);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, pt);
+    };
+    const tick = (dt) => {
+      ages = [ages[0] + dt, ages[1] + dt];
+      waves.forEach((w) => {
+        w[3] += dt;
+      });
+    };
+    const keys = new Float32Array(88), sleeves = {};
+    const st = { hidden: /* @__PURE__ */ new Set(), t: 0, clay: 0 };
+    const shape = (pg, p, M) => {
+      gl.uniformMatrix4fv(pg.u("uM"), false, M);
+      gl.uniform1i(pg.u("uBend"), p.bend);
+      if (p.bend === 2) {
+        const s = sleeves[p.node];
+        gl.uniform3fv(pg.u("uS"), s.s);
+        gl.uniform3fv(pg.u("uE"), s.e);
+        gl.uniform3fv(pg.u("uW"), s.w);
+      }
+      gl.bindVertexArray(p.vao);
+      gl.drawElements(gl.TRIANGLES, p.n, p.type, 0);
+    };
+    const each = (list2, f, want) => {
+      for (const [n, M] of list2) {
+        if (st.hidden.has(n)) continue;
+        for (const p of prims) if (p.node === n && want(p)) f(p, M);
+      }
+    };
+    const shadow = (L, list2) => {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.viewport(0, 0, shadowSize, shadowSize);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(dep.p);
+      gl.uniformMatrix4fv(dep.u("uVP"), false, L);
+      gl.uniform1f(dep.u("uFlip"), 1);
+      gl.uniform1f(dep.u("uT"), st.t);
+      gl.uniform1fv(dep.u("uK"), keys);
+      each(list2, (p, M) => shape(dep, p, M), (p) => p.kind !== 4);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    };
+    const draw = (o) => {
+      const { u } = main, l = o.light, dim = o.dim ?? 1;
+      gl.useProgram(main.p);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.uniform1i(u("uSh"), 0);
+      gl.uniformMatrix4fv(u("uVP"), false, o.VP);
+      gl.uniformMatrix4fv(u("uL"), false, o.L);
+      gl.uniform3fv(u("uCam"), o.cam);
+      gl.uniform1f(u("uShT"), 1 / shadowSize);
+      gl.uniform1f(u("uT"), st.t);
+      gl.uniform1f(u("uFlip"), o.flip ? -1 : 1);
+      gl.uniform1f(u("uDim"), dim);
+      gl.uniform1f(u("uPulse"), ages[0]);
+      gl.uniform1f(u("uView"), st.clay);
+      for (const [k, v] of [["uKey", l.key], ["uKeyC", l.keyC], ["uRimA", l.rimA], ["uRimAC", l.rimAC], ["uRimB", l.rimB], ["uRimBC", l.rimBC], ["uLo", l.lo], ["uHi", l.hi], ["uSoft", l.soft], ["uGlow", l.glow]]) gl.uniform3fv(u(k), v);
+      gl.uniform4fv(u("uWave[0]"), waves.flat());
+      gl.uniform1fv(u("uK"), keys);
+      const one = (p, M) => {
+        gl.uniform3fv(u("uCol"), p.col);
+        gl.uniform1f(u("uMet"), p.met);
+        gl.uniform1f(u("uRou"), p.rou);
+        gl.uniform1i(u("uKind"), p.kind);
+        gl.uniform1f(u("uHead"), p.head);
+        shape(main, p, M);
+      };
+      each(o.list, one, (p) => p.kind !== 4);
+      const brain = o.list.find((i) => i[0] === "head_brain")?.[1];
+      if (brain && !st.clay) {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.depthMask(false);
+        for (const [pg, vao] of [[link, lvao], [dot, pvao]]) {
+          gl.useProgram(pg.p);
+          gl.uniformMatrix4fv(pg.u("uM"), false, brain);
+          gl.uniformMatrix4fv(pg.u("uVP"), false, o.VP);
+          gl.uniform2f(pg.u("uR"), o.w * o.dpr, o.h * o.dpr);
+          gl.uniform2f(pg.u("uAge"), ages[0], ages[1]);
+          gl.uniform3fv(pg.u("uGlow"), l.glow);
+          gl.uniform1f(pg.u("uFlip"), o.flip ? -1 : 1);
+          gl.uniform1f(pg.u("uDim"), dim);
+          gl.uniform1f(pg.u("uBi"), o.bias ?? 6e-4);
+          gl.uniform1f(pg.u("uPx"), (pg === link ? 0.8 : 1) * o.dpr);
+          gl.bindVertexArray(vao);
+          if (pg === link) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, links);
+          else gl.drawArrays(gl.POINTS, 0, count);
+        }
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+      }
+      gl.useProgram(main.p);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      each(o.list, one, (p) => p.kind === 4);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    };
+    return { rest, nodes: J.nodes.map((n) => n.name), keys, sleeves, state: st, shadowTex: tex, neuronCount: count, neurons: P, fire, tick, shadow, draw, zw: J.extras.zw ?? {} };
+  }
+
+  // src/prototype1/android.ts
+  var light = { key: [-2.4, 3.4, 3.6], keyC: [4, 3.9, 3.75], rimA: [3.2, 0.7, -1.4], rimAC: [0.62, 0.7, 0.86], rimB: [-3, -0.2, -1.8], rimBC: [2.6, 0.55, 0.15], lo: [0.03, 0.045, 0.32], hi: [0.24, 0.29, 0.78], soft: [2.6, 2.6, 2.6], glow: [0.62, 1, 0.12] };
+  async function mountAndroid(canvas2, url, progress, onFire) {
+    const gl = canvas2.getContext("webgl2", { antialias: true, alpha: true, powerPreference: "high-performance" });
+    if (!gl) throw new Error("WebGL is off in this browser");
+    const st = createStage2(gl, await loadModel2(url, 52e5, progress), 2048), list2 = st.nodes.map((n) => [n, st.rest[n]]);
+    const L = mul(ortho(2.3, 1, 14), look([-4, 5.4, 6], [0, -0.7, 0]));
+    st.shadow(L, list2);
+    let w = 1, h2 = 1, dpr = 1, yaw = 0.46, pitch = 0.03, tyaw = 0.46, tpitch = 0.03, grab = false, moved = 0, lx = 0, ly = 0, since = 0;
+    const still = reducedMotion();
+    const fire = () => {
+      st.fire(void 0, 1.15);
+      onFire();
+    };
+    const frame = (t, dt) => {
+      if (t - since >= 1) {
+        since = t;
+        fire();
+      }
+      st.tick(dt);
+      st.state.t = t;
+      yaw = damp(yaw, tyaw, still ? 60 : 9, dt);
+      pitch = damp(pitch, tpitch, still ? 60 : 9, dt);
+      const asp = w / h2, wide2 = asp > 1.1, dist = wide2 ? 7 : 7.6, cy = -0.4, eye = [Math.sin(yaw) * Math.cos(pitch) * dist, cy + 0.25 + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist];
+      const P = persp(wide2 ? 0.44 : 0.5, asp, 0.5, 40);
+      if (wide2) P[8] = -0.24;
+      const VP = mul(P, look(eye, [0, cy, 0]));
+      gl.viewport(0, 0, canvas2.width, canvas2.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      st.draw({ VP, L, cam: eye, light, list: list2, w, h: h2, dpr });
+    };
+    const down = (e) => {
+      grab = true;
+      moved = 0;
+      lx = e.clientX;
+      ly = e.clientY;
+      canvas2.setPointerCapture(e.pointerId);
+    };
+    const move = (e) => {
+      if (!grab) return;
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      moved += Math.abs(dx) + Math.abs(dy);
+      tyaw -= dx * 75e-4;
+      if (!coarse()) tpitch = clamp(tpitch + dy * 4e-3, -0.3, 0.75);
+      lx = e.clientX;
+      ly = e.clientY;
+    };
+    const up = (e) => {
+      if (grab && moved < 6 && e.type === "pointerup") for (let i = 0; i < 3; i++) setTimeout(fire, i * 90);
+      grab = false;
+    };
+    canvas2.addEventListener("pointerdown", down);
+    canvas2.addEventListener("pointermove", move);
+    canvas2.addEventListener("pointerup", up);
+    canvas2.addEventListener("pointercancel", up);
+    const unfit = fit(canvas2, 1.75, (a, b, c) => {
+      w = a;
+      h2 = b;
+      dpr = c;
+    }), stop = loop(canvas2, frame);
+    progress(1);
+    return { fire, nudge(dx, dy) {
+      tyaw += dx;
+      tpitch = clamp(tpitch + dy, -0.3, 0.75);
+    }, destroy() {
+      unfit();
+      stop();
+      canvas2.removeEventListener("pointerdown", down);
+      canvas2.removeEventListener("pointermove", move);
+      canvas2.removeEventListener("pointerup", up);
+      canvas2.removeEventListener("pointercancel", up);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    } };
+  }
+
+  // src/prototype1/FirstAndroid.tsx
+  function FirstAndroid() {
+    let c, box, scene, gone = false, sparks = 0;
+    const [load, setLoad] = createSignal(0);
+    const [fail, setFail] = createSignal("");
+    const [count, setCount] = createSignal(0);
+    onSettled(() => {
+      const io2 = new IntersectionObserver((es) => {
+        if (!es.some((e) => e.isIntersecting))
+          return;
+        io2.disconnect();
+        mountAndroid(c, site.prototype1.android, setLoad, () => setCount(++sparks)).then((s) => {
+          if (gone)
+            s.destroy();
+          else
+            scene = s;
+        }, (e) => setFail(e.message));
+      }, { rootMargin: "900px" });
+      io2.observe(box);
+      return () => {
+        gone = true;
+        io2.disconnect();
+        scene?.destroy();
+      };
+    });
+    const keys = (e) => {
+      const m = { ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] };
+      const d = m[e.key];
+      if (d) {
+        e.preventDefault();
+        scene?.nudge(...d);
+      }
+    };
+    return h("section", { ref: (e) => {
+      box = e;
+    }, class: "construct relative overflow-hidden bg-blue text-white" }, h("canvas", { ref: (e) => {
+      c = e;
+    }, tabindex: "0", role: "img", "aria-label": "3D android bust, head bowed, with a glowing brain under glass. Drag or use the arrow keys to turn it.", class: "construct-canvas", onKeyDown: keys }), createComponent(Show, { get when() {
+      return load() < 1 || fail();
+    }, get children() {
+      return h("div", { class: "construct-load" }, createComponent(Show, { get when() {
+        return !fail();
+      }, get fallback() {
+        return h("p", {}, () => fail(), ". Everything else on the page still works.");
+      }, get children() {
+        return [h("p", { class: "mono" }, "Loading the model, ", () => Math.round(load() * 100), "%"), h("div", { class: "mt-2 h-2 bg-black" }, h("div", { class: "h-full bg-lime", get style() {
+          return { width: `${load() * 100}%` };
+        } }))];
+      } }));
+    } }), h("div", { class: "construct-text" }, h("h2", { class: "display" }, "One thought per second"), h("p", { class: "mt-5 max-w-md text-lg leading-relaxed" }, "It sits still and does not look at you. Behind the glass, one of 640 neurons fires every second. The signal runs until it fades, or leaves through the wires to the ring."), h("p", { class: "mt-6 flex items-baseline gap-3" }, h("b", { class: "thoughts" }, () => count()), " since you got here"), h("div", { class: "mt-6 flex flex-wrap items-center gap-5" }, createComponent(Btn, { kind: "block", onPress: () => {
+      for (let i = 0; i < 4; i++)
+        setTimeout(() => scene?.fire(), i * 110);
+    }, get children() {
+      return "Give it an idea";
+    } }), h("span", {}, () => coarse() ? "Swipe sideways to look around" : "Drag to look around"))));
+  }
+
+  // src/prototype1/nameplate.ts
+  var plates = [
+    { rows: ["", ""], bg: ["#C6FF1A", "#1B2BFF"], ink: ["#000000", "#EDEEE8"], mark: "#FF4B14" },
+    { rows: ["", ""], bg: ["#EDEEE8", "#FF1F2D"], ink: ["#000000", "#000000"], mark: "#1B2BFF" },
+    { rows: ["", ""], bg: ["#FF4B14", "#000000"], ink: ["#000000", "#FCEE0A"], mark: "#EDEEE8" }
+  ];
+  var NS = "http://www.w3.org/2000/svg";
+  var el2 = (tag, at3, to) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in at3) e.setAttribute(k, String(at3[k]));
+    to?.append(e);
+    return e;
+  };
+  var FONT = 'Anybody, "Archivo Black", "Arial Black", sans-serif';
+  function mountName(svg) {
+    const still = reducedMotion();
+    let rows = [], ghosts = [], clips = [], w = 1, h2 = 1, dead = false, pal = 0, glitch = 0, nextG = 3.5, cap = 0.72, runner;
+    const ctx2 = document.createElement("canvas").getContext("2d");
+    const paint = () => {
+      const p = plates[pal];
+      rows.forEach((r) => {
+        r.band.setAttribute("fill", p.bg[r.colour]);
+        r.g.setAttribute("fill", p.ink[r.colour]);
+        r.line.setAttribute("stroke", p.mark);
+        r.box.setAttribute("stroke", p.mark);
+      });
+      ghosts.forEach((g, i) => g.setAttribute("fill", i % 2 ? p.mark : p.bg[1]));
+      runner?.setAttribute("fill", p.mark);
+    };
+    const build = () => {
+      const b = svg.getBoundingClientRect();
+      w = Math.max(280, b.width);
+      h2 = Math.max(300, b.height);
+      svg.setAttribute("viewBox", `0 0 ${w} ${h2}`);
+      svg.textContent = "";
+      rows = [];
+      ghosts = [];
+      clips = [];
+      const tall = w < 700, words = tall ? ["PERSP", "ECTIVE", "2077"] : ["PERSPECTIVE", "2077"], strip = 34, top = tall ? 78 : 84, defs = el2("defs", {}, svg);
+      ctx2.font = `900 100px ${FONT}`;
+      const m = ctx2.measureText("H");
+      cap = (m.actualBoundingBoxAscent || 72) / 100;
+      const free = h2 - top - strip * words.length, share = tall ? [0.3, 0.3, 0.4] : [0.46, 0.54];
+      let y = top;
+      const all = el2("g", { id: "name-all" });
+      words.forEach((word, i) => {
+        const last = i === words.length - 1, rh = free * share[i], pad = Math.max(12, w * 0.014), inner = rh - pad * (tall ? 1.2 : 1.6), band = el2("rect", { x: 0, y: i ? y : 0, width: w, height: (i ? rh : rh + top) + 1 }, svg), g = el2("g", { "font-family": FONT, "font-weight": 900, "font-size": inner / cap, id: `row-${i}` }, all), base = y + pad * 0.7 + inner;
+        el2("rect", { x: 0, y: y + rh, width: w, height: strip, fill: "#000" }, svg);
+        const letters = [...word].map((ch) => {
+          const t = el2("text", { y: base, lengthAdjust: "spacingAndGlyphs" }, g);
+          t.textContent = ch;
+          const n = el2("text", { y: y + rh + 22, fill: "#EDEEE8", "font-family": '"Martian Mono", monospace', "font-size": tall ? 10 : 12, "text-anchor": "middle" }, svg), tick = el2("line", { y1: y + rh, y2: y + rh + 9, stroke: "#EDEEE8", "stroke-width": 1.5 }, svg);
+          return { t, n, tick, nat: ctx2.measureText(ch).width / 100, w: 0, x: 0 };
+        });
+        const line = el2("line", { y1: i ? y : 0, y2: y + rh + strip, "stroke-width": 2 }, svg), box = el2("path", { fill: "none", "stroke-width": 3 }, svg);
+        rows.push({ y: y + pad * 0.7, h: inner, band, g, letters, focus: i % 2 ? 0.8 : 0.15, line, box, colour: last ? 1 : 0 });
+        y += rh + strip;
+      });
+      svg.append(all);
+      rows.forEach((r) => svg.append(r.line, r.box));
+      for (let i = 0; i < 6; i++) {
+        const c = el2("clipPath", { id: `cut-${i}` }, defs);
+        clips.push(el2("rect", { x: 0, y: 0, width: w, height: 0 }, c));
+        const cg = el2("g", { "clip-path": `url(#cut-${i})` }, svg);
+        ghosts.push(el2("use", { href: "#name-all", visibility: "hidden" }, cg));
+      }
+      runner = el2("rect", { width: 26, height: 5, y: rows[0].y }, svg);
+      paint();
+      frame(0, 0.016);
+    };
+    const frame = (t, dt) => {
+      const b = svg.getBoundingClientRect(), over = pointer.moved > 0 && performance.now() - pointer.moved < (coarse() ? 1800 : 6e3) && pointer.y > b.top && pointer.y < b.bottom;
+      const pad = Math.max(12, w * 0.014), gap = Math.max(3, w * 45e-4);
+      rows.forEach((r, i) => {
+        const auto = 0.5 + 0.46 * Math.sin(t * (0.34 + i * 0.07) + i * 2.1), goal = still ? 0.3 + i * 0.3 : over ? clamp((pointer.x - b.left) / w) : auto;
+        r.focus = damp(r.focus, goal, still ? 60 : over ? 6 : 2.2, dt);
+        const n = r.letters.length, total = w - pad * 2 - gap * (n - 1), sig = n > 5 ? 0.115 : 0.22;
+        let sum = 0;
+        const want = r.letters.map((l, k2) => {
+          const c2 = (k2 + 0.5) / n, v = l.nat * (0.42 + 1.95 * Math.exp(-(((c2 - r.focus) / sig) ** 2)));
+          sum += v;
+          return v;
+        });
+        let x = pad, wide2 = 0;
+        r.letters.forEach((l, k2) => {
+          l.w = want[k2] / sum * total;
+          l.x = x;
+          const st = clamp(l.w / (l.nat * r.h / cap) * 100, 50, 150);
+          l.t.setAttribute("x", x.toFixed(2));
+          l.t.setAttribute("textLength", l.w.toFixed(2));
+          l.t.style.fontStretch = `${st.toFixed(1)}%`;
+          l.n.setAttribute("x", (x + l.w / 2).toFixed(1));
+          const s = String(Math.round(l.w));
+          if (l.n.textContent !== s) l.n.textContent = l.w > 24 ? s : "";
+          l.tick.setAttribute("x1", x.toFixed(1));
+          l.tick.setAttribute("x2", x.toFixed(1));
+          if (l.w > r.letters[wide2].w) wide2 = k2;
+          x += l.w + gap;
+        });
+        const fx = pad + r.focus * (w - pad * 2);
+        r.line.setAttribute("x1", fx.toFixed(1));
+        r.line.setAttribute("x2", fx.toFixed(1));
+        const q = r.letters[wide2], a = q.x - gap * 0.5, z = q.x + q.w + gap * 0.5, u = r.y - gap, d = r.y + r.h + gap, c = Math.min(26, q.w * 0.25);
+        r.box.setAttribute("d", `M${a} ${u + c}V${u}H${a + c}M${z - c} ${u}H${z}V${u + c}M${z} ${d - c}V${d}H${z - c}M${a + c} ${d}H${a}V${d - c}`);
+      });
+      if (still) return;
+      const rr = rows[Math.floor(t / 4) % rows.length], k = t % 4 / 4;
+      runner.setAttribute("x", (k * (w + 40) - 30).toFixed(1));
+      runner.setAttribute("y", (rr.y + rr.h + Math.max(12, w * 0.014) * 0.9 + 1).toFixed(1));
+      if (t > nextG && glitch <= 0) {
+        glitch = 0.42;
+        nextG = t + 5 + Math.random() * 5;
+      }
+      if (glitch > 0) {
+        glitch -= dt;
+        const step2 = Math.floor(glitch * 14);
+        ghosts.forEach((g, i) => {
+          const s = (n) => {
+            const v = Math.sin(step2 * 7.13 + i * 13.7 + n * 3.1) * 43758.5;
+            return v - Math.floor(v);
+          }, on = glitch > 0 && s(9) > 0.25;
+          g.setAttribute("visibility", on ? "visible" : "hidden");
+          clips[i].setAttribute("y", (s(1) * h2).toFixed(0));
+          clips[i].setAttribute("height", (8 + s(2) * h2 * 0.09).toFixed(0));
+          g.setAttribute("x", ((s(3) - 0.5) * w * 0.1).toFixed(1));
+        });
+      }
+    };
+    const ro = new ResizeObserver(() => {
+      if (!dead) build();
+    });
+    ro.observe(svg);
+    void document.fonts?.load(`900 40px Anybody`).then(() => {
+      if (!dead) build();
+    }, () => {
+    });
+    const stop = loop(svg, (t, dt) => {
+      if (!still && rows.length) frame(t, dt);
+    });
+    return { colours(i) {
+      pal = i % plates.length;
+      glitch = still ? 0 : 0.42;
+      paint();
+    }, destroy() {
+      dead = true;
+      ro.disconnect();
+      stop();
+    } };
+  }
+
+  // src/prototype1/NameHero.tsx
+  function NameHero() {
+    let v, scene;
+    const [pal, setPal] = createSignal(0);
+    onSettled(() => {
+      scene = mountName(v);
+      return () => scene?.destroy();
+    });
+    return h("section", { class: "name-hero flex h-svh min-h-[560px] flex-col bg-black text-bone" }, h("h1", { class: "sr-only" }, "Perspective2077"), h("svg", { ref: (e) => {
+      v = e;
+    }, class: "block min-h-0 w-full grow", preserveAspectRatio: "none", "aria-hidden": "true" }), h("div", { class: "hero-foot" }, h("p", {}, "Look at one part long enough and the rest gets out of the way."), createComponent(Btn, { kind: "block", onPress: () => {
+      const n = (pal() + 1) % plates.length;
+      setPal(n);
+      scene?.colours(n);
+    }, get children() {
+      return "Change colours";
+    } }), h("p", { class: "mono ml-auto hidden gap-6 lg:flex" }, createComponent(FakeIp, {}), createComponent(Clock, {}))));
+  }
+
   // src/routes/Me.tsx
   function Me() {
-    return [createComponent(Hero, {}), createComponent(Billboard, {}), createComponent(Netrunner, {}), h("section", { class: "bg-lime text-black" }, h("a", { class: "onward", get href() {
+    return [createComponent(Show, { get when() {
+      return version() === 2;
+    }, get fallback() {
+      return createComponent(NameHero, {});
+    }, get children() {
+      return createComponent(Hero, {});
+    } }), createComponent(Billboard, {}), createComponent(Show, { get when() {
+      return version() === 2;
+    }, get fallback() {
+      return h("div", { class: "p1" }, createComponent(FirstAndroid, {}));
+    }, get children() {
+      return createComponent(Netrunner, {});
+    } }), h("section", { class: "bg-lime text-black" }, h("a", { class: "onward", get href() {
       return href("more-me");
     } }, h("span", {}, "More me"), h("small", {}, "Music, movies, games")))];
   }
@@ -3264,7 +3893,7 @@ for(int i=0;i<46;i++){float a=h1(vec2(i,1.))*6.283,r=sqrt(h1(vec2(i,3.)))*.95;ve
     let w = 1, h2 = 1, dpr = 1, si = 0, su = 0, len0 = 7.5, bass = 0, tint = [0.6, 0.7, 1], cur = [...tint], lean = 0, nod = 0, turn = 0, last = -1, lastFire = 0, px = 0;
     const still = reducedMotion();
     const sheets = Array.from({ length: 15 }, (_, i) => ({ s: i * 1.7, x: -2.4 + i * 0.618 % 1 * 5.4, z: -0.9 - i * 0.381 % 1 * 3.4, v: 0.055 + i * 0.27 % 1 * 0.06 }));
-    const light = { key: [-1.5, 2.6, -2.9], keyC: [5.2, 5.4, 6.4], rimA: [-2.4, 0.9, 1.3], rimAC: [0.34, 0.42, 1.1], rimB: [2.2, 1.6, 2.4], rimBC: [0.6, 0.62, 0.8], lo: [0.012, 0.012, 0.03], hi: [0.07, 0.08, 0.19], soft: [2.2, 2.3, 2.8], glow: [0.62, 1, 0.12] };
+    const light2 = { key: [-1.5, 2.6, -2.9], keyC: [5.2, 5.4, 6.4], rimA: [-2.4, 0.9, 1.3], rimAC: [0.34, 0.42, 1.1], rimB: [2.2, 1.6, 2.4], rimBC: [0.6, 0.62, 0.8], lo: [0.012, 0.012, 0.03], hi: [0.07, 0.08, 0.19], soft: [2.2, 2.3, 2.8], glow: [0.62, 1, 0.12] };
     const L = mul(ortho(2.35, 0.5, 9), look([0.5 - 1.5 * 1.25, 0.6 + 2.6 * 1.25, -2.9 * 1.25], [0.5, 0.6, 0]));
     const pose = (t, dt) => {
       const on = playing(), now2 = position(), tr0 = current();
@@ -3405,10 +4034,10 @@ for(int i=0;i<46;i++){float a=h1(vec2(i,1.))*6.283,r=sqrt(h1(vec2(i,3.)))*.95;ve
       P[9] = sy;
       const V = look(eye, aim), VP = mul(P, V), X = [V[0], V[4], V[8]], Y = [V[1], V[5], V[9]], Z = [-V[2], -V[6], -V[10]];
       const glow = cur.map((c) => 0.25 + c * 0.75);
-      light.glow = glow;
-      light.rimAC = [0.18 + cur[0] * 0.5, 0.2 + cur[1] * 0.5, 0.45 + cur[2] * 0.7];
+      light2.glow = glow;
+      light2.rimAC = [0.18 + cur[0] * 0.5, 0.2 + cur[1] * 0.5, 0.45 + cur[2] * 0.7];
       const close = ORDER[si] === "face" || ORDER[si] === "hands" || ORDER[si] === "over";
-      light.rimBC = close ? [1.15, 1.2, 1.55] : [0.5, 0.52, 0.72];
+      light2.rimBC = close ? [1.15, 1.2, 1.55] : [0.5, 0.52, 0.72];
       st.shadow(L, list2);
       gl.viewport(0, 0, canvas2.width, canvas2.height);
       gl.clearColor(0, 0, 0, 1);
@@ -3443,7 +4072,7 @@ for(int i=0;i<46;i++){float a=h1(vec2(i,1.))*6.283,r=sqrt(h1(vec2(i,3.)))*.95;ve
       gl.disable(gl.DEPTH_TEST);
       sky(0);
       gl.enable(gl.DEPTH_TEST);
-      const o = { VP, L, cam: eye, light, list: list2, w, h: h2, dpr, bias: 3e-5 };
+      const o = { VP, L, cam: eye, light: light2, list: list2, w, h: h2, dpr, bias: 3e-5 };
       if (eye[1] < 1.9 && !close) {
         st.draw({ ...o, flip: true });
         gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -3683,7 +4312,7 @@ for(int i=0;i<46;i++){float a=h1(vec2(i,1.))*6.283,r=sqrt(h1(vec2(i,3.)))*.95;ve
     const [msg, setMsg] = createSignal("");
     const fmt = (n) => cur.symbol + n.toLocaleString("en-IN");
     const fill = () => clamp((amt() - cur.min) / (cur.max - cur.min));
-    const set = (v) => {
+    const set2 = (v) => {
       setAmt(v);
       setOrder(null);
       setMsg("");
@@ -3720,19 +4349,19 @@ for(int i=0;i<46;i++){float a=h1(vec2(i,1.))*6.283,r=sqrt(h1(vec2(i,3.)))*.95;ve
       return cur.step;
     }, get value() {
       return amt();
-    }, onInput: (e) => set(+e.currentTarget.value) }), h("div", { class: "mt-6 flex flex-wrap items-end gap-3" }, createComponent(For, { each: [100, 500, 2077], get children() {
+    }, onInput: (e) => set2(+e.currentTarget.value) }), h("div", { class: "mt-6 flex flex-wrap items-end gap-3" }, createComponent(For, { each: [100, 500, 2077], get children() {
       return (v) => h("button", { type: "button", get class() {
         return ["stub", { on: amt() === v }];
       }, get "aria-pressed"() {
         return amt() === v ? "true" : "false";
-      }, onClick: () => set(v) }, () => fmt(v));
+      }, onClick: () => set2(v) }, () => fmt(v));
     } }), h("label", { class: "block", for: "exact" }, h("span", { class: "block text-sm" }, "Exact amount"), h("input", { id: "exact", class: "field-line w-32", type: "number", inputmode: "numeric", get min() {
       return cur.min;
     }, get max() {
       return cur.max;
     }, get value() {
       return amt();
-    }, onInput: (e) => set(Math.floor(+e.currentTarget.value)) })), createComponent(Btn, { kind: "ticket", type: "submit", get disabled() {
+    }, onInput: (e) => set2(Math.floor(+e.currentTarget.value)) })), createComponent(Btn, { kind: "ticket", type: "submit", get disabled() {
       return busy2();
     }, get children() {
       return busy2() ? "Creating test order" : `Try ${fmt(amt() || 0)} in test mode`;
@@ -3793,9 +4422,9 @@ for(int i=0;i<46;i++){float a=h1(vec2(i,1.))*6.283,r=sqrt(h1(vec2(i,3.)))*.95;ve
     const send = async () => {
       const e = check(v());
       setErr(e);
-      const first = fields.find((f) => e[f.id]);
-      if (first) {
-        document.getElementById(first.id)?.focus();
+      const first2 = fields.find((f) => e[f.id]);
+      if (first2) {
+        document.getElementById(first2.id)?.focus();
         return;
       }
       if (trap.checked || Date.now() - opened < 2e3) {
@@ -4027,8 +4656,8 @@ void main(){vec2 u=gl_FragCoord.xy/uOut,uv=u;float asp=uOut.x/uOut.y;
     const R = seeded(2077), g = Float32Array.from({ length: 4096 }, R);
     const noise = (x, y, per, k) => {
       const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, v = y - yi, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
-      const at2 = (i, j) => g[(i % per + per) % per * 131 + j * 37 + k * 977 & 4095];
-      return lerp(lerp(at2(xi, yi), at2(xi + 1, yi), a), lerp(at2(xi, yi + 1), at2(xi + 1, yi + 1), a), b);
+      const at3 = (i, j) => g[(i % per + per) % per * 131 + j * 37 + k * 977 & 4095];
+      return lerp(lerp(at3(xi, yi), at3(xi + 1, yi), a), lerp(at3(xi, yi + 1), at3(xi + 1, yi + 1), a), b);
     };
     const fbm = (x, y, per, k) => noise(x, y, per, k) * 0.55 + noise(x * 2, y * 2, per * 2, k + 1) * 0.29 + noise(x * 4, y * 4, per * 4, k + 2) * 0.16;
     const cracks = [[7, 0.1, 2.1, 1.1, 46], [-9, -0.42, 0.9, 0.7, 20], [30, 0.35, 1.2, 0.85, 30], [52, -0.2, 2.6, 0.9, 38], [92, 0.15, 1.6, 0.9, 50], [128, -0.3, 2.2, 1, 30], [168, 0.3, 1.4, 0.8, 44], [203, -0.12, 2.4, 1, 40], [226, 0.25, 1.1, 0.8, 26]];
@@ -4157,7 +4786,7 @@ void main(){vec2 u=gl_FragCoord.xy/uOut,uv=u;float asp=uOut.x/uOut.y;
       size();
     });
     const held = /* @__PURE__ */ new Set();
-    let x = START.x, z = START.z, vx = 0, vz = 0, base = START.yaw, yaw = START.yaw, pitch = START.pitch, aimX = 0, aimY = 0, edge = 0, idle = 0, stride = 0, amp = 0, foot = 0, first = true, crossed = false, since = 0, resting = false, T2 = 40, swellAt = 6, frozen = false;
+    let x = START.x, z = START.z, vx = 0, vz = 0, base = START.yaw, yaw = START.yaw, pitch = START.pitch, aimX = 0, aimY = 0, edge = 0, idle = 0, stride = 0, amp = 0, foot = 0, first2 = true, crossed = false, since = 0, resting = false, T2 = 40, swellAt = 6, frozen = false;
     const press = Array.from({ length: 3 }, () => ({ x: 0, y: 6, r: 8, a: 0, t: 0, len: 0, top: 0, vx: 0, vy: 0 }));
     const nearness = () => clamp(1 - (z - 1) / 30) ** 1.7, pan = (wx) => {
       const dx = wx - x, a = Math.atan2(dx, Math.max(z, 1)) - yaw;
@@ -4361,8 +4990,8 @@ void main(){vec2 u=gl_FragCoord.xy/uOut,uv=u;float asp=uOut.x/uOut.y;
       idle += dt;
       base += edge * 1.5 * dt * smooth(4.6, 3.8, idle);
       const ty = base + aimX, tp = clamp(START.pitch * (touch ? 1 : 0.35) + aimY, -0.95, 1.15);
-      yaw = damp(yaw, first && !aimX && !aimY ? START.yaw : ty, 9, dt);
-      pitch = damp(pitch, first && !aimX && !aimY ? START.pitch : tp, 9, dt);
+      yaw = damp(yaw, first2 && !aimX && !aimY ? START.yaw : ty, 9, dt);
+      pitch = damp(pitch, first2 && !aimX && !aimY ? START.pitch : tp, 9, dt);
       const run2 = held.has("run") ? 2 : 1, near = nearness(), thick = 1 - 0.55 * smooth(4, 0.8, z);
       let ix = (held.has("right") ? 1 : 0) - (held.has("left") ? 1 : 0), iz = (held.has("up") ? 1 : 0) - (held.has("down") ? 0.7 : 0);
       const l = Math.max(1, Math.hypot(ix, iz));
@@ -4390,8 +5019,8 @@ void main(){vec2 u=gl_FragCoord.xy/uOut,uv=u;float asp=uOut.x/uOut.y;
       const sp = Math.hypot(vx, vz);
       amp = damp(amp, clamp(sp / 2), 7, dt);
       stride += dt * sp / (0.74 + 0.3 * clamp((sp - 2) / 2));
-      if (sp > 0.4 && first) {
-        first = false;
+      if (sp > 0.4 && first2) {
+        first2 = false;
         on.moved();
       }
       if (Math.floor(stride) !== foot) {
@@ -4511,7 +5140,7 @@ void main(){vec2 u=gl_FragCoord.xy/uOut,uv=u;float asp=uOut.x/uOut.y;
         base = yaw = START.yaw;
         pitch = START.pitch;
         aimX = aimY = edge = 0;
-        first = true;
+        first2 = true;
         crossed = false;
         since = 0;
         bits = [];
@@ -4921,12 +5550,12 @@ void main(){vec2 u=gl_FragCoord.xy/uOut,uv=u;float asp=uOut.x/uOut.y;
     };
   }
   function startWallSound() {
-    let ctx2 = null, master = null, piece = null, file = null, muted = false, dead = false, crashed = false, close = 0, told = -1, set = -1, clock2 = 0, nap = 0, bye = 0;
+    let ctx2 = null, master = null, piece = null, file = null, muted = false, dead = false, crashed = false, close = 0, told = -1, set2 = -1, clock2 = 0, nap = 0, bye = 0;
     const wakers = ["pointerdown", "pointerup", "keydown"];
     const level2 = (v, tc) => {
       if (!ctx2 || !master) return;
       const t = ctx2.currentTime;
-      set = v;
+      set2 = v;
       master.gain.cancelScheduledValues(t);
       master.gain.setTargetAtTime(v, t, tc);
     }, loud = () => muted ? 0 : volume();
@@ -4961,7 +5590,7 @@ void main(){vec2 u=gl_FragCoord.xy/uOut,uv=u;float asp=uOut.x/uOut.y;
         if (!up) {
           up = true;
           level2(loud(), 1.1);
-        } else if (!crashed && !document.hidden && Math.abs(set - loud()) > 4e-3) level2(loud(), 0.1);
+        } else if (!crashed && !document.hidden && Math.abs(set2 - loud()) > 4e-3) level2(loud(), 0.1);
         if (piece && !crashed) {
           if (Math.abs(close - told) > 4e-3) {
             told = close;
@@ -5056,7 +5685,7 @@ void main(){vec2 u=gl_FragCoord.xy/uOut,uv=u;float asp=uOut.x/uOut.y;
       if (mute())
         sound.mute(true);
     };
-    const cross2 = () => {
+    const cross3 = () => {
       to("dying");
       sound?.crash();
       if (reducedMotion()) {
@@ -5072,7 +5701,7 @@ void main(){vec2 u=gl_FragCoord.xy/uOut,uv=u;float asp=uOut.x/uOut.y;
       pause();
       listen();
       try {
-        scene = mountWall(c, { near: (v) => sound?.near(v), step: (r) => sound?.step(r), burst: (v, p) => sound?.burst(v, p), swell: (v, p) => sound?.swell(v, p), moved: () => setMoved(true), cross: cross2, lost: () => setBroken(true) });
+        scene = mountWall(c, { near: (v) => sound?.near(v), step: (r) => sound?.step(r), burst: (v, p) => sound?.burst(v, p), swell: (v, p) => sound?.swell(v, p), moved: () => setMoved(true), cross: cross3, lost: () => setBroken(true) });
       } catch {
         setBroken(true);
       }
@@ -5156,6 +5785,817 @@ void main(){vec2 u=gl_FragCoord.xy/uOut,uv=u;float asp=uOut.x/uOut.y;
     } }));
   }
 
+  // src/prototype1/wall.ts
+  var NOISE = `float h(float n){return fract(sin(n*91.345)*47453.5453);}float h2(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
+vec3 tone(float k){vec3 a=vec3(1.,.04,.09),b=vec3(1.,.07,.50),c=vec3(.42,.16,1.);return k<.55?mix(a,b,smoothstep(.2,.55,k)):mix(b,c,smoothstep(.55,.95,k));}`;
+  var COUNT = 18;
+  var WY = 7.2;
+  var WARP = "float warp(float s){return s*6.5+s*s*s*15.5;}";
+  var HF = `${WARP}uniform vec4 uA[${COUNT}],uB[${COUNT}];uniform vec2 uR;uniform float uX,uT,uNear;uniform sampler2D uS;out vec4 o;${NOISE}
+void main(){vec2 uv=gl_FragCoord.xy/uR,p=vec2(uX+warp(uv.x*2.-1.),uv.y*${WY.toFixed(1)});float H=0.,M=0.;
+for(int i=0;i<${COUNT};i++){vec4 a=uA[i],b=uB[i];if(a.w<.004)continue;vec2 q=p-a.xy;float tr=a.w*(.012+.030*uNear);q+=tr*vec2(sin(uT*47.+float(i)*3.),sin(uT*53.+float(i)*5.));float c=cos(b.z),s=sin(b.z);q=vec2(c*q.x+s*q.y,-s*q.x+c*q.y)/a.z;float r=dot(q,q);if(r>5.)continue;q.x*=b.y;float lobe=exp(-r*(b.x>1.5?3.4:2.0));float re=0.;if(abs(q.x)<.99&&abs(q.y)<.99){vec2 t=vec2((q.x*.5+.5),((q.y*.5+.5)+b.x)/3.);re=texture(uS,t).r*smoothstep(.99,.72,max(abs(q.x),abs(q.y)));}
+float push=a.w*lobe*(b.x>1.5?.50:.36)+re*b.w*min(1.,a.w*4.+.10);H=max(H,push)+min(H,push)*.22;M=max(M,re*smoothstep(0.,.18,a.w));}
+/* the whole skin breathes and shivers */
+H+=.05*n2(p*1.3+vec2(uT*.4,-uT*.7))+(.010+.030*uNear)*(1.-.7*smoothstep(.02,.3,M))*(n2(vec2(p.x*7.,p.y*3.-uT*9.))-.5)+(.004+.010*uNear)*sin(p.y*46.+uT*61.+p.x*13.)*(1.-.92*smoothstep(.02,.3,M));H*=smoothstep(0.,.35,p.y);o=vec4(max(H,0.),M,0.,1.);}`;
+  var WV = `${WARP}uniform sampler2D uH;uniform mat4 uVP;uniform float uX,uFlip;uniform ivec2 uG;out vec3 vP;out vec2 vUV;void main(){int c=gl_VertexID%6,q=gl_VertexID/6;ivec2 k=ivec2(q%uG.x,q/uG.x)+ivec2(c==1||c==2||c==4?1:0,c==2||c==4||c==5?1:0);if(c==3)k=ivec2(q%uG.x,q/uG.x);vUV=vec2(k)/vec2(uG);float e=textureLod(uH,vUV,0.).r;vP=vec3(uX+warp(vUV.x*2.-1.),vUV.y*${WY.toFixed(1)},-e);gl_Position=uVP*vec4(vP.x,vP.y*uFlip,vP.z,1.);}`;
+  var WF = `in vec3 vP;in vec2 vUV;uniform sampler2D uH;uniform vec3 uCam;uniform float uT,uNear,uFlip,uDim,uPx;out vec4 o;${NOISE}
+void main(){vec2 d=vec2(1./2048.,1./640.)*1.2;float e=texture(uH,vUV).r,m=texture(uH,vUV).g;float dx=(texture(uH,vUV+vec2(d.x,0.)).r-texture(uH,vUV-vec2(d.x,0.)).r)/(2.*d.x*2.*(6.5+46.5*(vUV.x*2.-1.)*(vUV.x*2.-1.))),dy=(texture(uH,vUV+vec2(0.,d.y)).r-texture(uH,vUV-vec2(0.,d.y)).r)/(2.*d.y*${WY.toFixed(1)});vec3 N=normalize(vec3(dx,dy,-1.));vec3 V=normalize(vec3(uCam.x,uCam.y*uFlip,uCam.z)-vP);float dist=length(uCam-vP);
+vec2 w=vP.xy/1.55;w.x+=.02*sin(w.y*1.7+uT*.6);vec3 c=vec3(0.);float zone=n2(vec2(vP.x*.27+uT*.03,vP.y*.24-uT*.06));float live=smoothstep(.03,.35,e);zone=clamp(zone+live*.10,0.,1.);
+for(int l=0;l<2;l++){float f=l==0?17.:43.;float x=w.x*f+float(l)*9.3,i=floor(x),u=abs(fract(x)-.5),r=h(i+float(l)*77.);float fall=fract(w.y*.16*(.6+r)+uT*(.06+.17*r)*(1.+uNear*2.5+live*2.)+r*7.);float body=.22+.78*pow(fall,2.2);float seg=step(.13,h2(vec2(i,floor(w.y*(4.+r*9.)+uT*(1.+3.*r)))));float wd=l==0?.125:.10,aa=fwidth(x);float ln=smoothstep(wd+aa,wd*.3,u)/(1.+max(0.,aa-.5)*1.5);float on=step(l==0?.10:.30,h(i*3.7+float(l)));float b=ln*on*body*mix(.40,1.,seg)*(.50+3.4*zone*zone);c+=tone(clamp(zone*.95+r*.22-.05,0.,1.))*b*(l==0?1.:.50);c+=vec3(1.,.85,.95)*pow(ln*on,5.)*body*(.08+.9*live*m)*zone;}
+/* form: grazing light rakes across whatever is pressing out */
+vec3 L=normalize(vec3(.75,.55,-.42)),L2=normalize(vec3(-.8,-.25,-.35));float g=max(dot(N,L)-dot(vec3(0,0,-1),L),0.)*1.35,g2=max(dot(N,L2)-dot(vec3(0,0,-1),L2),0.)*1.2;float fr=pow(1.-clamp(dot(N,V),0.,1.),2.2);vec3 t=tone(zone);float ed=clamp(abs(dx)+abs(dy),0.,2.5);
+float sd=clamp(1.-(max(-dot(N,L)+dot(vec3(0,0,-1),L),0.))*2.2,.06,1.);float av=smoothstep(.10,.55,m);float nv=clamp(dot(N,V),0.,1.);float cav=mix(1.,smoothstep(.25,.95,nv),.65*av);c=mix(c,(c*(.70+g*4.2+g2*1.8)+t*(.05+g*1.15+g2*.50)+mix(t,vec3(1.,.72,.88),.5)*fr*.60)*sd*cav,live);vec3 HV=normalize(L+V);c+=live*av*mix(t,vec3(1.,.82,.92),.55)*pow(max(dot(N,HV),0.),26.)*1.5;
+c*=smoothstep(${WY.toFixed(1)},4.2,vP.y)*exp(-dist*.035);c+=vec3(1.,.10,.42)*exp(-vP.y*8.)*.40*exp(-dist*.04);float ex=smoothstep(.5,.36,abs(vUV.x-.5));c*=ex*uDim;c=c/(1.+c*.35);o=vec4(pow(max(c,0.),vec3(.80))+(h2(gl_FragCoord.xy+fract(uT))-.5)*.02,1.);}`;
+  var GV2 = "uniform mat4 uVP;uniform vec2 uC;out vec3 vP;void main(){vec2 q=vec2(gl_VertexID==1||gl_VertexID==2||gl_VertexID==4?1.:-1.,gl_VertexID==2||gl_VertexID==4||gl_VertexID==5?1.:-1.);vP=vec3(uC.x+q.x*30.,0.,q.y>0.?.6:-34.);gl_Position=uVP*vec4(vP,1.);}";
+  var GF2 = `in vec3 vP;uniform float uT,uNear;uniform vec3 uCam,uPos;uniform vec4 uSt[4];uniform mat4 uL;uniform highp sampler2DShadow uSh;out vec4 o;${NOISE}
+void main(){float z=max(-vP.z,0.);vec2 q=vP.xz*8.2;vec2 i=floor(q),u=fract(q)-.5;float r=h2(i),aa=max(fwidth(q.x),fwidth(q.y)),sz=.11+.11*r;float dt=smoothstep(sz+aa*.8,sz*.5,length(u));float zone=n2(vec2(vP.x*.27+uT*.03,-.4+vP.z*.05));float tw=.4+.6*step(.3,h2(i+floor(uT*(1.+r*3.))));float near=exp(-z*.20);float wv=0.;for(int k=0;k<4;k++){float a=uSt[k].z,d=length(vP.xz-uSt[k].xy)-a*2.6;wv+=exp(-d*d*16.)*exp(-a*1.9)*step(a,3.);}
+vec4 s=uL*vec4(vP,1.);float sh=1.;if(abs(s.x)<1.&&abs(s.y)<1.){sh=0.;for(int k=0;k<9;k++)sh+=texture(uSh,vec3(s.xy*.5+.5+vec2(k%3-1,k/3-1)*2.6/1024.,s.z*.5+.498));sh/=9.;}
+vec3 c=tone(clamp(zone*.95+r*.2-.05,0.,1.))*dt*tw*step(.18,r)*(.10+1.7*near+wv*2.6)/(1.+aa*2.4);c+=tone(zone*.8)*(.030+.20*near*(1.+uNear))*(.5+.5*sh);c*=mix(.16,1.,sh);float d=length(uCam-vP);c*=exp(-d*.045);float a=mix(.74,.42,pow(1.-clamp(uCam.y/d,0.,1.),4.));c=c/(1.+c*.35);o=vec4(pow(max(c,0.),vec3(.80)),a);}`;
+  var FULLV = "void main(){vec2 v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0.,1.);}";
+  var rot = (ax, a) => {
+    const c = Math.cos(a), s = Math.sin(a), m = ident2(), [i, j] = [[1, 2], [2, 0], [0, 1]][ax];
+    m[i * 5] = c;
+    m[j * 5] = c;
+    m[i * 4 + j] = s;
+    m[j * 4 + i] = -s;
+    return m;
+  };
+  var tr2 = (x, y, z) => {
+    const m = ident2();
+    m[12] = x;
+    m[13] = y;
+    m[14] = z;
+    return m;
+  };
+  var chain2 = (...m) => m.reduce(mul);
+  var at2 = (m, p) => [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]];
+  var nrm2 = (a) => {
+    const l = Math.hypot(...a) || 1;
+    return [a[0] / l, a[1] / l, a[2] / l];
+  };
+  var cross2 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  async function mountWall2(canvas2, urls, on) {
+    const gl = canvas2.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
+    if (!gl) throw new Error("WebGL is off in this browser");
+    const float = gl.getExtension("EXT_color_buffer_float") ?? gl.getExtension("EXT_color_buffer_half_float");
+    const [model, raw] = await Promise.all([loadModel2(urls.walker, 19e5, on.progress), fetch(urls.shapes).then((r) => r.json())]);
+    const st = createStage2(gl, model, 1024);
+    const hp = program(gl, FULLV, HF), wp = program(gl, WV, WF), gp = program(gl, GV2, GF2), empty = gl.createVertexArray();
+    const tex = (w2, h3, inner, fmt, type, data) => {
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texImage2D(gl.TEXTURE_2D, 0, inner, w2, h3, 0, fmt, type, data);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      return t;
+    };
+    const shapes = tex(224, 672, gl.R8, gl.RED, gl.UNSIGNED_BYTE, Uint8Array.from(atob(raw[0]), (c) => c.charCodeAt(0)));
+    const HW = 2048, HH = 640, height = tex(HW, HH, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, null), hfb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, hfb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, height, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const held = /* @__PURE__ */ new Set(), still = reducedMotion(), touch = coarse();
+    let dragX = 0, dragY = 0;
+    const START2 = -10.5;
+    let x = 0, z = START2, vx = 0, vz = 0, face2 = 0, ph = 0, amp = 0, yaw = 0.12, pitch = 0.05, crossed = false, w = 1, h2 = 1, dpr = 1, scale = 1, slow = 0, si = 0, foot = -1, first2 = true, spawn = 0, crossT = 0, shake = 0;
+    const steps = Array.from({ length: 4 }, () => [0, 0, 9, 0]);
+    let beings = [];
+    const size = () => {
+      dpr = Math.min(1.5, devicePixelRatio || 1) * scale;
+      canvas2.width = Math.round(w * dpr);
+      canvas2.height = Math.round(h2 * dpr);
+    };
+    const unfit = fit(canvas2, 1.5, (a, b) => {
+      w = a;
+      h2 = b;
+      size();
+    });
+    const add = (b) => {
+      if (beings.length >= COUNT) beings.splice(beings.findIndex((q) => q.t > q.out + q.hold) || 0, 1);
+      beings.push({ mir: Math.random() < 0.5 ? -1 : 1, turn: (Math.random() - 0.5) * 0.5, relief: b.kind === 2 ? 0.46 * b.size : 0.5 * b.size, t: 0, out: 0.5 + Math.random() * 0.9, hold: 1.2 + Math.random() * 2.6, back: 0.35 + Math.random() * 0.5, ...b });
+    };
+    const birth = (near) => {
+      const q = Math.random(), sx = x + (Math.random() - 0.5) * (9 - near * 5.5), gap = Math.max(0.25, -z);
+      if (q < 0.2) {
+        const s = 1.4 + Math.random() * 0.8;
+        add({ kind: Math.random() < 0.6 ? 0 : 1, x: sx * 1 + (sx > x ? 1.2 : -1.2) * (1 - near), y: 1.7 + s * 0.55 + Math.random(), size: s, reach: 0.42 + near * 0.45, turn: (Math.random() - 0.5) * 0.35, out: 1.6, hold: 2.6 });
+        on.lunge(0.7 + near * 0.3);
+      } else if (q < 0.62) {
+        const y = 1.15 + Math.random() * 1.2, r = Math.min(gap * 0.75, 0.34 + near * 0.75), hold = 1.6 + Math.random() * 2.4, d = 0.66 + Math.random() * 0.2;
+        add({ kind: Math.random() < 0.7 ? 0 : 1, x: sx, y, size: 0.62, reach: r * 0.75, hold, turn: (Math.random() - 0.5) * 0.6 });
+        for (const s of [-1, 1]) add({ kind: 2, x: sx + s * d, y: y - 0.1 + (Math.random() - 0.3) * 0.5, size: 0.46, mir: -s, turn: -s * (0.1 + Math.random() * 0.4), reach: r, hold, out: 0.5 + Math.random() * 0.4 });
+        on.lunge(0.4 + near * 0.6);
+      } else add({ kind: 2, x: sx, y: 0.7 + Math.random() * 1.9, size: 0.42 + Math.random() * 0.16, reach: Math.min(gap * 0.85, 0.36 + near * (0.7 + Math.random() * 0.5)), turn: (Math.random() - 0.5) * 1.3 });
+    };
+    const stir = (dt, near) => {
+      spawn -= dt;
+      if (spawn < 0 && !(still && beings.length > 5)) {
+        spawn = (1.15 - near * 0.85) * (0.5 + Math.random());
+        birth(near);
+        if (near > 0.72) add({ kind: 2, x: x + (Math.random() - 0.5) * 1.5, y: 0.7 + Math.random() * 1.2, size: 0.44, reach: Math.max(0.3, -z + 0.05), out: 0.3, hold: 1.4 });
+      }
+      beings.forEach((b) => {
+        b.t += still ? dt * 0.3 : dt;
+      });
+      beings = beings.filter((b) => b.t < b.out + b.hold + b.back);
+    };
+    const frame = (t, dt) => {
+      const near = clamp(1 + (z + 0.3) / 6) ** 1.5, run2 = held.has("run") ? 1.9 : 1, drag2 = 1 - 0.5 * clamp(1 + (z + 0.4) / 2.2);
+      let ix = (held.has("right") ? 1 : 0) - (held.has("left") ? 1 : 0), iz = (held.has("up") ? 1 : 0) - (held.has("down") ? 1 : 0);
+      const l = Math.hypot(ix, iz) || 1;
+      ix /= l;
+      iz /= l;
+      const live = pointer.moved > 0 && !touch, px = touch ? dragX : live ? clamp(pointer.x / innerWidth - 0.5, -0.5, 0.5) : 0.04 * Math.sin(t * 0.3), py = touch ? dragY : live ? clamp(pointer.y / innerHeight - 0.5, -0.5, 0.5) : 0;
+      yaw = damp(yaw, -px * 2.1 + 0.1, 4.5, dt);
+      pitch = damp(pitch, 0.05 + py * 0.55, 4.5, dt);
+      const fx = Math.sin(yaw), fz = Math.cos(yaw), rx2 = -fz, rz2 = fx;
+      let gx = (fx * iz + rx2 * ix) * 1.7 * run2, gz = (fz * iz + rz2 * ix) * 1.7 * run2;
+      if (gz > 0) gz *= drag2;
+      if (crossed) {
+        gx = 0;
+        gz = 0.5;
+        crossT += dt;
+      }
+      vx = damp(vx, gx, 7, dt);
+      vz = damp(vz, gz, 7, dt);
+      x = clamp(x + vx * dt, -60, 60);
+      z = clamp(z + vz * dt, -15, 1.4);
+      const sp = Math.hypot(vx, vz);
+      if (sp > 0.15) {
+        let d = Math.atan2(vx, vz) - face2;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        face2 += d * Math.min(1, dt * 9);
+      }
+      amp = damp(amp, clamp(sp / 1.4), 8, dt);
+      const S = 0.98 + 0.34 * clamp((sp - 1.2) / 2);
+      ph = (ph + (sp > 0.05 ? dt * sp / S : 0)) % 1;
+      if (sp > 0.3 && first2) {
+        first2 = false;
+        on.moved();
+      }
+      const ft = ph < 0.5 ? 0 : 1;
+      if (ft !== foot && sp > 0.3) {
+        foot = ft;
+        steps[si] = [x, z, 0, 0];
+        si = (si + 1) % 4;
+        on.step();
+      }
+      steps.forEach((s) => {
+        s[2] += dt;
+      });
+      on.near(near);
+      if (z > -0.3 && !crossed) {
+        crossed = true;
+        on.cross();
+      }
+      stir(dt, near);
+      const A = new Float32Array(COUNT * 4), B = new Float32Array(COUNT * 4);
+      beings.forEach((b, i) => {
+        const o = clamp(b.t / b.out), e = 1 - (1 - o) ** 3, k = 1 - clamp((b.t - b.out - b.hold) / b.back) ** 2, strain = 1 + 0.1 * Math.sin(b.t * 5.1 + i) + (still ? 0 : 0.05 * Math.sin(b.t * 31));
+        A.set([b.x, b.y, b.size, Math.max(0, b.reach * e * k * strain)], i * 4);
+        B.set([b.kind, b.mir, b.turn + 0.06 * Math.sin(b.t * 2.3 + i), b.relief], i * 4);
+      });
+      const bob = amp * 0.018 * Math.cos(ph * Math.PI * 4), hy = 0.925 - amp * 0.028 + bob + 3e-3 * Math.sin(t * 1.7), shiver = still ? 0 : near * 4e-3 * Math.sin(t * 41), root = chain2(tr2(x + shiver, hy, z), rot(1, face2));
+      const list2 = [];
+      const sw = Math.sin(ph * Math.PI * 2);
+      list2.push(["hips", chain2(root, rot(1, 0.1 * sw * amp))]);
+      const torso = chain2(root, tr2(0, 0, 0), rot(1, -0.13 * sw * amp), rot(0, 0.05 * amp + 0.05 * (run2 - 1) * amp - 0.08 * near * (1 - amp)));
+      list2.push(["torso", torso]);
+      let look0 = yaw - face2;
+      look0 = clamp(Math.atan2(Math.sin(look0), Math.cos(look0)), -0.9, 0.9);
+      const hs = ident2();
+      hs[0] = hs[5] = hs[10] = 0.118;
+      list2.push(["head", chain2(torso, tr2(0, 0.672, 0.028), rot(1, 0.6 * look0 + 0.1 * sw * amp), rot(0, -0.1 - near * 0.18), hs)]);
+      for (const sd of [-1, 1]) {
+        const p = (ph + (sd > 0 ? 0.5 : 0)) % 1, stance = p < 0.6, q = stance ? p / 0.6 : (p - 0.6) / 0.4, sz = stance ? 0.3 - 0.6 * q : -0.3 + 0.6 * (q * q * (3 - 2 * q)), lift = stance ? Math.max(0, q - 0.72) * 0.2 : Math.sin(q * Math.PI) * 0.12 + 0.05 * (1 - q);
+        const zf = sz * S * amp, yf = 0.098 + lift * amp, pit = (stance ? q < 0.18 ? -0.35 * (1 - q / 0.18) : Math.max(0, q - 0.7) * 1.9 : 0.57 * (1 - q) - 0.35 * q) * amp;
+        const H = at2(root, [sd * 0.088, -0.065, 0]), F = at2(chain2(tr2(x, 0, z), rot(1, face2)), [sd * (0.105 - 0.03 * amp), yf, zf]), d = [F[0] - H[0], F[1] - H[1], F[2] - H[2]], D = Math.min(Math.hypot(...d), 0.835), n = nrm2(d), hh = Math.sqrt(Math.max(2e-4, 0.42 * 0.42 - D * D / 4)), fw = [Math.sin(face2), 0, Math.cos(face2)], dp = fw[0] * n[0] + fw[2] * n[2], pole = nrm2([fw[0] - n[0] * dp, -n[1] * dp, fw[2] - n[2] * dp]);
+        const K = [H[0] + n[0] * D / 2 + pole[0] * hh, H[1] + n[1] * D / 2 + pole[1] * hh, H[2] + n[2] * D / 2 + pole[2] * hh], E = [H[0] + n[0] * D, H[1] + n[1] * D, H[2] + n[2] * D], nm = sd < 0 ? "sleeve_legL" : "sleeve_legR";
+        st.sleeves[nm] = { s: H, e: K, w: E };
+        list2.push([nm, ident2()], ["boot", chain2(tr2(...E), rot(1, face2 + sd * -0.1), rot(0, pit))]);
+        const ap = Math.sin((ph + (sd > 0 ? 0 : 0.5)) * Math.PI * 2), guard = clamp((near - 0.45) * 2.2) * (sd > 0 ? 1 : 0.55), th = (ap * 0.46 * amp + 0.04) * (1 - guard) + guard * 1.15, bend = (0.22 + 0.35 * amp + 0.7 * (run2 - 1) * amp) * (1 - guard) + guard * 0.95, sh = [sd * 0.176, 0.412, -8e-3], el3 = [sh[0] + sd * (0.055 - 0.02 * guard), sh[1] - 0.275 * Math.cos(th), sh[2] + 0.275 * Math.sin(th)], wr = [el3[0] - sd * (0.035 + 0.07 * guard), el3[1] - 0.25 * Math.cos(th + bend), el3[2] + 0.25 * Math.sin(th + bend)];
+        const s0 = at2(torso, sh), e0 = at2(torso, el3), w0 = at2(torso, wr), am = sd < 0 ? "sleeve_L" : "sleeve_R";
+        st.sleeves[am] = { s: s0, e: e0, w: w0 };
+        list2.push([am, ident2()]);
+        const dn = nrm2([e0[0] - w0[0], e0[1] - w0[1], e0[2] - w0[2]]), zz = nrm2(cross2([torso[0], torso[1], torso[2]], dn)), xx = cross2(dn, zz), m = ident2();
+        m.set([xx[0] * sd, xx[1] * sd, xx[2] * sd, 0, dn[0], dn[1], dn[2], 0, zz[0], zz[1], zz[2], 0, w0[0], w0[1], w0[2], 1]);
+        list2.push(["hand", m]);
+      }
+      shake = still ? 0 : near * near * 0.012 + (crossed ? 0.03 : 0);
+      const T2 = [x + rx2 * 0.42 + shake * Math.sin(t * 37), 1.18 + shake * Math.sin(t * 43), z + rz2 * 0.42], tall = w / h2 < 0.8;
+      let dist = (tall ? 3.7 : 3.15) - near * 0.4;
+      const cp = Math.cos(pitch), sp2 = Math.sin(pitch);
+      const ez = T2[2] - fz * cp * dist;
+      if (ez > -0.55) dist = Math.max(0.6, dist * 0.98);
+      const eye = [T2[0] - fx * cp * dist, Math.max(0.35, T2[1] + sp2 * dist), Math.min(ez, -0.9)];
+      const P = persp(tall ? 0.95 : 0.86 + near * 0.1, w / h2, 0.05, 60), VP = mul(P, look(eye, T2));
+      gl.disable(gl.BLEND);
+      gl.disable(gl.DEPTH_TEST);
+      gl.bindVertexArray(empty);
+      if (float) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, hfb);
+        gl.viewport(0, 0, HW, HH);
+        gl.useProgram(hp.p);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, shapes);
+        gl.uniform1i(hp.u("uS"), 0);
+        gl.uniform4fv(hp.u("uA[0]"), A);
+        gl.uniform4fv(hp.u("uB[0]"), B);
+        gl.uniform2f(hp.u("uR"), HW, HH);
+        gl.uniform1f(hp.u("uX"), x);
+        gl.uniform1f(hp.u("uT"), still ? 3 : t % 600);
+        gl.uniform1f(hp.u("uNear"), near);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      }
+      gl.enable(gl.DEPTH_TEST);
+      const L = mul(ortho(1.7, 0.5, 8), look([x + 0.5, 3, z + 3], [x, 0.7, z - 0.4]));
+      st.state.t = t;
+      st.shadow(L, list2);
+      gl.viewport(0, 0, canvas2.width, canvas2.height);
+      gl.clearColor(0, 0, 0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      const wall2 = (flip2, dim) => {
+        const GX = flip2 > 0 ? 840 : 420, GY = flip2 > 0 ? 200 : 100;
+        const { u } = wp;
+        gl.useProgram(wp.p);
+        gl.bindVertexArray(empty);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, height);
+        gl.uniform1i(u("uH"), 0);
+        gl.uniformMatrix4fv(u("uVP"), false, VP);
+        gl.uniform1f(u("uX"), x);
+        gl.uniform1f(u("uFlip"), flip2);
+        gl.uniform1f(u("uDim"), dim);
+        gl.uniform2i(u("uG"), GX, GY);
+        gl.uniform3fv(u("uCam"), eye);
+        gl.uniform1f(u("uT"), still ? 3 : t % 600);
+        gl.uniform1f(u("uNear"), near);
+        gl.drawArrays(gl.TRIANGLES, 0, GX * GY * 6);
+      };
+      wall2(-1, 0.55);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      {
+        const { u } = gp;
+        gl.useProgram(gp.p);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, st.shadowTex);
+        gl.uniform1i(u("uSh"), 0);
+        gl.uniformMatrix4fv(u("uVP"), false, VP);
+        gl.uniformMatrix4fv(u("uL"), false, L);
+        gl.uniform2f(u("uC"), x, z);
+        gl.uniform3fv(u("uCam"), eye);
+        gl.uniform3f(u("uPos"), x, 0, z);
+        gl.uniform1f(u("uT"), t % 600);
+        gl.uniform1f(u("uNear"), near);
+        gl.uniform4fv(u("uSt[0]"), steps.flat());
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        gl.disable(gl.BLEND);
+      }
+      wall2(1, 1);
+      const g = 0.75 + near * 3.2, pulse = still ? 1 : 0.9 + 0.1 * Math.sin(t * 9);
+      const light2 = { key: [0.5, 1.3, 2.7], keyC: [2.7 * g * pulse, 0.32 * g, 0.85 * g], rimA: [2.6, 0.5, 1.2], rimAC: [1.25 * g, 0.1 * g, 0.85 * g], rimB: [-1.4, 2.2, -2.2], rimBC: [0.62, 0.7, 0.95], lo: [0.05, 0.012, 0.03], hi: [0.16, 0.1, 0.2], soft: [1.4, 0.4, 0.8], glow: [0.7, 1, 0.1] };
+      st.draw({ VP, L, cam: eye, light: light2, list: list2, w, h: h2, dpr });
+      if (dt > 0.034) {
+        if (++slow > 45 && scale > 0.5) {
+          scale *= 0.8;
+          slow = 0;
+          size();
+        }
+      } else slow = Math.max(0, slow - 0.5);
+    };
+    const drag = (e) => {
+      if (!touch || !(e.buttons & 1)) return;
+      dragX = clamp(dragX - e.movementX / innerWidth, -0.5, 0.5);
+      dragY = clamp(dragY - e.movementY / innerHeight * 0.7, -0.3, 0.4);
+    };
+    canvas2.addEventListener("pointermove", drag);
+    const stop = loop(canvas2, frame);
+    on.progress(1);
+    if (/^(localhost|127\.)/.test(location.hostname)) window.__wall = (to, s) => {
+      z = to;
+      const n = clamp(1 + (z + 0.3) / 6) ** 1.5;
+      for (let i = 0; i < s * 20; i++) stir(0.05, n);
+    };
+    return { walk(d, v) {
+      if (v) held.add(d);
+      else held.delete(d);
+    }, reset() {
+      z = START2;
+      vx = vz = 0;
+      face2 = 0;
+      crossed = false;
+      crossT = 0;
+      beings = [];
+      held.clear();
+    }, destroy() {
+      unfit();
+      stop();
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    } };
+  }
+
+  // src/prototype1/death.ts
+  var LOG2 = ["Boundary crossed", "Something on the other side looked up", "Trace: complete", "Motor control: lost", "Vision: 61%", "Vision: 12%", "Memory: unmounting", "Heart rate: 188", "Heart rate: 41", "Heart rate: 0"];
+  function playDeath2(canvas2, done) {
+    const g = canvas2.getContext("2d"), w = innerWidth, h2 = innerHeight, d = Math.min(1.5, devicePixelRatio || 1);
+    canvas2.width = w * d;
+    canvas2.height = h2 * d;
+    const MS = 5200;
+    let start = 0, raf = 0, over = false;
+    const R = Array.from({ length: 400 }, Math.random), font = (s, m = false) => m ? `500 ${s}px "Martian Mono", monospace` : `900 expanded ${s}px Anybody, "Archivo Black", sans-serif`;
+    const end = () => {
+      if (over) return;
+      over = true;
+      cancelAnimationFrame(raf);
+      clearTimeout(guard);
+      removeEventListener("keydown", key);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, canvas2.width, canvas2.height);
+      done();
+    };
+    const key = (e) => {
+      if (e.key === "Escape") end();
+    };
+    addEventListener("keydown", key);
+    const guard = setTimeout(end, MS + 1500);
+    const tick = (now2) => {
+      start ||= now2;
+      const t = (now2 - start) / MS;
+      if (t >= 1) {
+        end();
+        return;
+      }
+      g.setTransform(d, 0, 0, d, 0, 0);
+      g.clearRect(0, 0, w, h2);
+      const s = Math.max(22, w / 34), cols = Math.ceil(w / s), rows = Math.ceil(h2 / s);
+      const eat = clamp(t / 0.5) ** 1.5;
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        const r = R[(x * 31 + y * 17) % 400], e = Math.max(Math.abs(x / cols - 0.5), Math.abs(y / rows - 0.5)) * 2;
+        if (1 - e + (r - 0.5) * 0.7 < eat * 1.55) {
+          const q = R[(x * 7 + y * 3 + Math.floor(t * 14)) % 400];
+          g.fillStyle = q > 0.965 && t < 0.62 ? "#FF1F2D" : q > 0.94 && t < 0.62 ? "#7d0b13" : "#000";
+          g.fillRect(x * s, y * s, s + 1, s + 1);
+        }
+      }
+      if (t < 0.62) for (let i = 0; i < 9; i++) {
+        const f = Math.floor(t * 14), y = R[(i * 13 + f) % 400] * h2, hh = 3 + R[(i * 5 + f) % 400] * h2 * 0.035, x = (R[(i + f * 3) % 400] - 0.3) * w;
+        g.globalCompositeOperation = "screen";
+        g.fillStyle = i % 2 ? "#b0101c" : "#0a6d7d";
+        g.fillRect(x, y, w * 0.6, hh);
+        g.fillRect(x + 14, y + hh * 0.5, w * 0.5, hh * 0.6);
+        g.globalCompositeOperation = "source-over";
+      }
+      const n = Math.min(LOG2.length, Math.floor(t * 15));
+      g.font = font(clamp(w / 80, 13, 18), true);
+      g.textAlign = "left";
+      const lh = clamp(w / 44, 22, 30);
+      if (t < 0.72) for (let i = 0; i < n; i++) {
+        const y = h2 * 0.14 + i * lh;
+        g.fillStyle = "#000";
+        g.fillRect(w * 0.06 - 8, y - lh * 0.7, g.measureText(LOG2[i]).width + 16, lh);
+        g.fillStyle = i === n - 1 ? "#fff" : "#FF1F2D";
+        g.fillText(LOG2[i], w * 0.06, y);
+      }
+      if (t > 0.14 && t < 0.66) {
+        const z = Math.min(w * 0.13, 190), j = (1 - clamp((t - 0.14) / 0.2)) * 60 + 7;
+        g.font = font(z);
+        g.textAlign = "center";
+        const T2 = t < 0.42 ? "GO BACK" : "FLATLINE";
+        const f = Math.floor(t * 14);
+        g.globalCompositeOperation = "lighter";
+        [["#ff0000", -1], ["#00ff00", 0.15], ["#0000ff", 1]].forEach(([c, k]) => {
+          g.fillStyle = c;
+          g.fillText(T2, w / 2 + k * j * (0.5 + R[f % 400]), h2 * 0.62 + k * 3, w * 0.92);
+        });
+        g.globalCompositeOperation = "source-over";
+        g.fillStyle = "#000";
+        for (let i = 0; i < 4; i++) g.fillRect(0, h2 * 0.62 - z * R[(f + i * 9) % 400], w, 4);
+      }
+      if (t > 0.5) {
+        const q = clamp((t - 0.5) / 0.4), y0 = h2 * 0.76;
+        g.strokeStyle = "#FF1F2D";
+        g.lineWidth = 3;
+        g.beginPath();
+        for (let x = 0; x <= w * q; x += 3) {
+          const b = x / w * 7, a = Math.max(0, 1 - x / w * 1.8), f = b % 1, k = f > 0.4 && f < 0.6 ? Math.sin((f - 0.4) * 5 * Math.PI * 4) * (1 - Math.abs(f - 0.5) * 10) : 0;
+          x ? g.lineTo(x, y0 - k * h2 * 0.14 * a) : g.moveTo(x, y0);
+        }
+        g.stroke();
+        g.fillStyle = "#fff";
+        g.fillRect(w * q - 5, y0 - 5, 10, 10);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return end;
+  }
+
+  // src/prototype1/wallSound.ts
+  function startWallSound2() {
+    const ctx2 = new AudioContext(), out2 = ctx2.createGain(), comp2 = ctx2.createDynamicsCompressor(), master = ctx2.createGain();
+    out2.connect(comp2);
+    comp2.connect(master);
+    master.connect(ctx2.destination);
+    master.gain.value = 0;
+    let muted = false, dead = false, prox = 0, crashed = false;
+    const now2 = () => ctx2.currentTime;
+    const loud = () => muted ? 0 : 0.75 * volume();
+    const ramp = (p, v, s) => {
+      p.cancelScheduledValues(now2());
+      p.setTargetAtTime(v, now2(), s);
+    };
+    const wake = () => {
+      void ctx2.resume();
+    };
+    addEventListener("pointerdown", wake);
+    addEventListener("keydown", wake);
+    void ctx2.resume();
+    ramp(master.gain, loud(), 1.2);
+    const noiseBuf = ctx2.createBuffer(1, ctx2.sampleRate * 3, ctx2.sampleRate);
+    {
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const ir = ctx2.createBuffer(2, ctx2.sampleRate * 4, ctx2.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = ir.getChannelData(c);
+      let lp = 0;
+      for (let i = 0; i < d.length; i++) {
+        const t = i / d.length;
+        lp += (Math.random() * 2 - 1 - lp) * (0.5 - 0.42 * t);
+        d[i] = lp * (1 - t) ** 3.2;
+      }
+    }
+    const verb = ctx2.createConvolver();
+    verb.buffer = ir;
+    const wet = ctx2.createGain();
+    wet.gain.value = 0.9;
+    verb.connect(wet);
+    wet.connect(out2);
+    const gain = (v, to = out2) => {
+      const g = ctx2.createGain();
+      g.gain.value = v;
+      g.connect(to);
+      return g;
+    };
+    const osc = (type, f, to) => {
+      const o = ctx2.createOscillator();
+      o.type = type;
+      o.frequency.value = f;
+      o.connect(to);
+      o.start();
+      return o;
+    };
+    const filt = (type, f, q, to) => {
+      const b = ctx2.createBiquadFilter();
+      b.type = type;
+      b.frequency.value = f;
+      b.Q.value = q;
+      b.connect(to);
+      return b;
+    };
+    const noise = (to, rate = 1) => {
+      const s = ctx2.createBufferSource();
+      s.buffer = noiseBuf;
+      s.loop = true;
+      s.playbackRate.value = rate;
+      s.connect(to);
+      s.start(0, Math.random() * 2);
+      return s;
+    };
+    if (site.wallSound) {
+      const el3 = new Audio(site.wallSound);
+      el3.loop = true;
+      ctx2.createMediaElementSource(el3).connect(out2);
+      const go2 = () => void el3.play().catch(() => {
+      });
+      go2();
+      addEventListener("keydown", go2, { once: true });
+      addEventListener("pointerdown", go2, { once: true });
+      return { near() {
+      }, step() {
+      }, lunge() {
+      }, crash() {
+        el3.pause();
+      }, mute(m) {
+        muted = m;
+        ramp(master.gain, loud(), 0.05);
+      }, stop() {
+        el3.pause();
+        removeEventListener("pointerdown", wake);
+        removeEventListener("keydown", wake);
+        void ctx2.close();
+      } };
+    }
+    const drone = gain(0.24), dl = filt("lowpass", 150, 3, drone);
+    [36.7, 36.95, 55.1, 73.3].forEach((f, i) => osc(i === 2 ? "square" : "sawtooth", f, gain(i === 2 ? 0.18 : 0.5, dl)));
+    const lfo = osc("sine", 0.09, gain(60, dl.frequency));
+    void lfo;
+    const sub2 = gain(0.26);
+    osc("sine", 32.7, sub2);
+    const breath = gain(0.05), bv = gain(0.8, verb);
+    breath.connect(bv);
+    const vow = [filt("bandpass", 420, 9, breath), filt("bandpass", 1050, 11, breath), filt("bandpass", 2500, 13, breath)];
+    const br = gain(3.2, vow[0]);
+    br.connect(vow[1]);
+    br.connect(vow[2]);
+    noise(br, 0.7);
+    const hiss = gain(6e-3), hf = filt("highpass", 5200, 0.7, hiss);
+    noise(hf, 1.4);
+    const choir = gain(0, verb);
+    [146.8, 155.6, 220, 233.1].forEach((f) => {
+      const o = osc("sawtooth", f, filt("bandpass", f * 2.1, 6, gain(0.12, choir)));
+      osc("sine", 0.13 + Math.random() * 0.2, gain(f * 0.012, o.frequency));
+    });
+    const VOW = [[300, 870, 2240], [530, 1840, 2480], [660, 1720, 2410], [570, 840, 2410], [440, 1020, 2240]];
+    const blip = () => {
+      const t = now2(), n = 3 + Math.floor(Math.random() * 9), base = 300 + Math.random() * 2200, o = ctx2.createOscillator(), g = gain(0, verb), dry = gain(0.4);
+      o.type = Math.random() < 0.5 ? "square" : "sawtooth";
+      const f = filt("bandpass", base, 4, g);
+      o.connect(f);
+      g.connect(dry);
+      for (let i = 0; i < n; i++) {
+        const a = t + i * 0.045;
+        o.frequency.setValueAtTime(base * [0.5, 1, 1.5, 2, 0.75][Math.floor(Math.random() * 5)], a);
+        g.gain.setValueAtTime(Math.random() < 0.7 ? 0.06 + prox * 0.07 : 0, a);
+      }
+      g.gain.setValueAtTime(0, t + n * 0.045);
+      o.start(t);
+      o.stop(t + n * 0.045 + 0.02);
+    };
+    const groan = () => {
+      const t = now2(), d = 2.6 + Math.random() * 2.4, f0 = 70 + Math.random() * 120, c = ctx2.createOscillator(), m = ctx2.createOscillator(), mg = ctx2.createGain(), g = gain(0, verb);
+      c.frequency.setValueAtTime(f0, t);
+      c.frequency.exponentialRampToValueAtTime(f0 * (0.5 + Math.random() * 0.35), t + d);
+      m.frequency.value = f0 * 1.414;
+      mg.gain.setValueAtTime(f0 * 1.2, t);
+      mg.gain.linearRampToValueAtTime(f0 * 5, t + d * 0.6);
+      m.connect(mg);
+      mg.connect(c.frequency);
+      c.connect(filt("bandpass", 520, 1.2, g));
+      g.gain.linearRampToValueAtTime(0.16 + prox * 0.16, t + d * 0.45);
+      g.gain.linearRampToValueAtTime(0, t + d);
+      c.start(t);
+      m.start(t);
+      c.stop(t + d);
+      m.stop(t + d);
+    };
+    const thump = (v, f = 58, to = out2) => {
+      const t = now2(), o = ctx2.createOscillator(), g = gain(0, to);
+      o.frequency.setValueAtTime(f * 1.9, t);
+      o.frequency.exponentialRampToValueAtTime(f * 0.7, t + 0.13);
+      g.gain.setValueAtTime(v, t);
+      g.gain.exponentialRampToValueAtTime(8e-4, t + 0.26);
+      o.connect(g);
+      o.start(t);
+      o.stop(t + 0.3);
+    };
+    const timers = /* @__PURE__ */ new Set();
+    const every = (f, wait) => {
+      const id = setTimeout(() => {
+        timers.delete(id);
+        if (dead || crashed) return;
+        if (ctx2.state === "running") f();
+        every(f, wait);
+      }, wait());
+      timers.add(id);
+    };
+    every(blip, () => 2600 - prox * 2250 + Math.random() * (2400 - prox * 2100));
+    every(groan, () => 4200 - prox * 2400 + Math.random() * 4500);
+    every(() => {
+      const v = VOW[Math.floor(Math.random() * 5)];
+      vow.forEach((f, i) => f.frequency.setTargetAtTime(v[i] * (0.82 + Math.random() * 0.2), now2(), 0.12));
+      breath.gain.setTargetAtTime((0.07 + prox * 0.24) * (Math.random() < 0.3 ? 0.15 : 1), now2(), 0.09);
+    }, () => 170 + Math.random() * 330);
+    every(() => {
+      if (prox > 0.25) {
+        thump(0.25 + prox * 0.55);
+        setTimeout(() => {
+          if (!dead && !crashed) thump(0.16 + prox * 0.4, 50);
+        }, 150);
+      }
+    }, () => 1100 - prox * 640);
+    const near = (v) => {
+      if (crashed) return;
+      prox = v;
+      ramp(dl.frequency, 130 + v * v * 900, 0.3);
+      ramp(sub2.gain, 0.26 + v * 0.16, 0.3);
+      ramp(choir.gain, v * v * 0.34, 0.5);
+      ramp(hiss.gain, 6e-3 + v * 0.022, 0.3);
+    };
+    return {
+      near,
+      step() {
+        if (crashed) return;
+        const t = now2(), s = ctx2.createBufferSource(), g = gain(0, verb), d = gain(0.7);
+        s.buffer = noiseBuf;
+        g.connect(d);
+        s.connect(filt("bandpass", 900 + Math.random() * 500, 1.4, g));
+        g.gain.setValueAtTime(0.16, t);
+        g.gain.exponentialRampToValueAtTime(1e-3, t + 0.07);
+        s.start(t, Math.random() * 2, 0.09);
+        thump(0.1, 74);
+      },
+      /** Something throws itself at the wall: a dull impact and half a scream, muffled by the surface. */
+      lunge(v) {
+        if (crashed || ctx2.state !== "running") return;
+        const t = now2(), d = 0.7 + Math.random() * 0.9, g = gain(0, verb), dry = gain(0.35), f0 = 170 + Math.random() * 190;
+        g.connect(dry);
+        thump(0.18 + v * 0.4, 46);
+        const mix2 = filt("bandpass", 900 + Math.random() * 500, 2.2, g), hi = filt("bandpass", 2300, 5, gain(0.5, g));
+        for (const k of [1, 1.013, 1.5]) {
+          const o = ctx2.createOscillator();
+          o.type = "sawtooth";
+          o.frequency.setValueAtTime(f0 * k, t);
+          o.frequency.linearRampToValueAtTime(f0 * k * (1.5 + Math.random() * 0.5), t + d * 0.3);
+          o.frequency.exponentialRampToValueAtTime(f0 * k * 0.55, t + d);
+          const vib = ctx2.createOscillator(), vg = ctx2.createGain();
+          vib.frequency.value = 23 + Math.random() * 18;
+          vg.gain.value = f0 * 0.14;
+          vib.connect(vg);
+          vg.connect(o.frequency);
+          const a = gain(0.4, mix2);
+          o.connect(a);
+          a.connect(hi);
+          o.start(t);
+          vib.start(t);
+          o.stop(t + d);
+          vib.stop(t + d);
+        }
+        g.gain.linearRampToValueAtTime(0.03 + v * v * 0.17, t + d * 0.28);
+        g.gain.linearRampToValueAtTime(0, t + d);
+      },
+      crash() {
+        if (crashed) return;
+        crashed = true;
+        const t = now2(), end = t + 2.7, sh = ctx2.createWaveShaper(), curve = new Float32Array(1024);
+        for (let i = 0; i < 1024; i++) curve[i] = Math.tanh((i / 512 - 1) * 9);
+        sh.curve = curve;
+        const g = gain(0, sh), post = gain(0.42, out2);
+        sh.connect(post);
+        post.connect(verb);
+        [98, 103.8, 147, 311, 466].forEach((f2, i) => {
+          const o2 = ctx2.createOscillator();
+          o2.type = "sawtooth";
+          o2.frequency.setValueAtTime(f2, t);
+          for (let k = 0; k < 22; k++) o2.frequency.setValueAtTime(f2 * (0.5 + Math.random() * (1.4 + k * 0.05)), t + k * 0.11 + i * 0.01);
+          o2.connect(g);
+          o2.start(t);
+          o2.stop(end);
+        });
+        g.gain.setValueAtTime(0.5, t);
+        for (let k = 0; k < 24; k++) g.gain.setValueAtTime(Math.random() < 0.24 ? 0 : 0.35 + Math.random() * 0.4, t + k * 0.11);
+        g.gain.setValueAtTime(0, end);
+        thump(1, 42);
+        for (const p of [drone.gain, sub2.gain, breath.gain, choir.gain, hiss.gain]) {
+          p.cancelScheduledValues(t);
+          p.setTargetAtTime(0, t + 0.25, 0.35);
+        }
+        const o = ctx2.createOscillator(), f = gain(0);
+        o.frequency.value = 880;
+        o.connect(f);
+        f.gain.setValueAtTime(0, t + 2.7);
+        f.gain.linearRampToValueAtTime(0.05, t + 2.75);
+        f.gain.setValueAtTime(0.05, t + 4.6);
+        f.gain.linearRampToValueAtTime(0, t + 5.4);
+        o.start(t + 2.7);
+        o.stop(t + 5.5);
+      },
+      mute(m) {
+        muted = m;
+        ramp(master.gain, loud(), 0.05);
+      },
+      stop() {
+        if (dead) return;
+        dead = true;
+        timers.forEach(clearTimeout);
+        removeEventListener("pointerdown", wake);
+        removeEventListener("keydown", wake);
+        ramp(master.gain, 0, 0.12);
+        setTimeout(() => void ctx2.close(), 700);
+      }
+    };
+  }
+
+  // src/prototype1/FirstWall.tsx
+  var KEYS2 = { KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down", KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right", ShiftLeft: "run", ShiftRight: "run" };
+  var PAD2 = [["up", "Walk forward", "M12 5l8 12H4z"], ["left", "Walk left", "M5 12l12-8v16z"], ["down", "Walk back", "M12 19L4 7h16z"], ["right", "Walk right", "M19 12L7 20V4z"]];
+  function FirstWall() {
+    let c, layer, scene, sound, stop;
+    const [state, setState] = createSignal("wall");
+    const [moved, setMoved] = createSignal(false);
+    const [load, setLoad] = createSignal(0);
+    const [mute, setMute] = createSignal(store.get("wall-mute") === "1");
+    let now2 = "wall";
+    const to = (s) => {
+      now2 = s;
+      setState(s);
+    };
+    const listen = () => {
+      sound?.stop();
+      sound = startWallSound2();
+      if (mute())
+        sound.mute(true);
+    };
+    const cross3 = () => {
+      to("dying");
+      sound?.crash();
+      if (reducedMotion()) {
+        to("dead");
+        return;
+      }
+      stop = playDeath2(layer, () => {
+        stop = void 0;
+        to("dead");
+      });
+    };
+    onSettled(() => {
+      pause();
+      listen();
+      let gone = false;
+      mountWall2(c, { walker: site.prototype1.walker, shapes: site.prototype1.shapes }, { progress: setLoad, near: (v) => sound?.near(v), step: () => sound?.step(), lunge: (v) => sound?.lunge(v), moved: () => setMoved(true), cross: cross3 }).then((v) => {
+        if (gone)
+          v.destroy();
+        else
+          scene = v;
+      }, () => setLoad(1));
+      const key = (e) => {
+        const d = KEYS2[e.code];
+        if (!d || now2 !== "wall" || e.ctrlKey || e.metaKey)
+          return;
+        if (d !== "run")
+          e.preventDefault();
+        scene?.walk(d, e.type === "keydown");
+      };
+      const drop = () => {
+        for (const d of Object.values(KEYS2))
+          scene?.walk(d, false);
+      };
+      addEventListener("keydown", key);
+      addEventListener("keyup", key);
+      addEventListener("blur", drop);
+      return () => {
+        gone = true;
+        removeEventListener("keydown", key);
+        removeEventListener("keyup", key);
+        removeEventListener("blur", drop);
+        stop?.();
+        scene?.destroy();
+        sound?.stop();
+      };
+    });
+    const again = () => {
+      scene?.reset();
+      listen();
+      setMoved(false);
+      to("wall");
+    };
+    return h("section", { get class() {
+      return ["wall relative h-svh min-h-[480px] overflow-hidden bg-black text-white", state()];
+    } }, h("h1", { class: "sr-only" }, "You cannot go past this"), h("canvas", { ref: (e) => {
+      c = e;
+    }, class: "absolute inset-0 size-full", role: "img", "aria-label": "Third-person view of a person facing a wall of red light. Faces and hands push out of it. Walk with W, A, S and D, turn with the mouse." }), createComponent(Show, { get when() {
+      return load() < 1;
+    }, get children() {
+      return h("p", { class: "mono absolute inset-x-0 top-1/2 text-center" }, "Waking it, ", () => Math.round(load() * 100), "%");
+    } }), createComponent(Show, { get when() {
+      return state() === "wall";
+    }, get children() {
+      return [h("p", { get class() {
+        return ["wasd", { gone: moved() }];
+      } }, () => coarse() ? "Hold an arrow to walk, drag to look" : [h("kbd", {}, "W"), h("kbd", {}, "A"), h("kbd", {}, "S"), h("kbd", {}, "D"), " to walk, mouse to look"]), h("button", { type: "button", class: "wall-mute", get "aria-pressed"() {
+        return mute() ? "true" : "false";
+      }, onClick: () => {
+        const m = !mute();
+        setMute(m);
+        sound?.mute(m);
+        store.set("wall-mute", m ? "1" : "0");
+      } }, () => mute() ? "Sound off" : "Sound on"), createComponent(Show, { get when() {
+        return coarse();
+      }, get children() {
+        return h("div", { class: "pad" }, () => PAD2.map(([d, label, path]) => h("button", { type: "button", class: `pad-${d}`, "aria-label": label, onPointerDown: () => scene?.walk(d, true), onPointerUp: () => scene?.walk(d, false), onPointerLeave: () => scene?.walk(d, false), onPointerCancel: () => scene?.walk(d, false) }, h("svg", { viewBox: "0 0 24 24", class: "size-7", "aria-hidden": "true" }, h("path", { fill: "currentColor", d: path })))));
+      } })];
+    } }), h("canvas", { ref: (e) => {
+      layer = e;
+    }, class: "pointer-events-none fixed inset-0 z-[60] size-full", "aria-hidden": "true" }), createComponent(Show, { get when() {
+      return state() === "dying";
+    }, get children() {
+      return h("button", { type: "button", class: "skip", onClick: () => stop?.() }, "Skip");
+    } }), createComponent(Show, { get when() {
+      return state() === "dead";
+    }, get children() {
+      return h("div", { class: "grave", role: "alert" }, h("p", { class: "display" }, "You went past it"), h("p", { class: "mt-4 max-w-md text-lg" }, "Signal lost at ", () => (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), ". Your browser is fine. The one who walked in is not."), h("div", { class: "mt-8 flex flex-wrap gap-3" }, createComponent(Btn, { kind: "static", onPress: () => go("me"), get children() {
+        return "Wake up";
+      } }), createComponent(Btn, { kind: "hairline", onPress: again, get children() {
+        return "Walk in again";
+      } })));
+    } }));
+  }
+
   // src/App.tsx
   function Cynosure() {
     let c, f;
@@ -5174,7 +6614,13 @@ void main(){vec2 u=gl_FragCoord.xy/uOut,uv=u;float asp=uOut.x/uOut.y;
       document.title = r === "me" ? "Perspective2077" : `${routeInfo(r).label} | Perspective2077`;
     });
     return [createComponent(Nav, {}), h("main", { id: "main", tabindex: "-1", class: "outline-none" }, createComponent(Switch, { get fallback() {
-      return createComponent(NotFound, {});
+      return createComponent(Show, { get when() {
+        return version() === 2;
+      }, get fallback() {
+        return createComponent(FirstWall, {});
+      }, get children() {
+        return createComponent(NotFound, {});
+      } });
     }, get children() {
       return [createComponent(Match, { get when() {
         return route() === "me";
@@ -5197,7 +6643,7 @@ void main(){vec2 u=gl_FragCoord.xy/uOut,uv=u;float asp=uOut.x/uOut.y;
       return route() !== "404";
     }, get children() {
       return createComponent(Footer, {});
-    } })), createComponent(Show, { get when() {
+    } })), createComponent(VersionToggle, {}), createComponent(Show, { get when() {
       return route() !== "404";
     }, get children() {
       return createComponent(Cynosure, {});

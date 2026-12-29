@@ -13,6 +13,12 @@ If your copy has a `website/` folder, that is the finished site: upload that fol
 
 The source reads its models and songs from `public/`. `website/` holds its own copies, so replace that folder with the new `dist/` when you want the finished site to catch up.
 
+## Prototype 1 and prototype 2
+
+The home page and the wall have a "Prototype 1 | 2" button. It flips between the first design (big stretching name, android with a live brain, third-person wall) and the current one (the watcher, the netrunner, first-person wall). The choice is kept in the browser, and only the version on screen downloads its models. New visitors get prototype 2: change the default in `src/lib/version.ts`.
+
+Everything only the first one uses is in `src/prototype1/`, the `prototype1` line of `src/site.config.ts`, and `android.glb`, `walker.glb`, `shapes.json` in `public/models/`. To drop it, delete those, `src/components/VersionToggle.tsx`, and their uses in `App.tsx`, `Me.tsx` and `Nav.tsx`.
+
 ## Change things
 
 | What | Where |

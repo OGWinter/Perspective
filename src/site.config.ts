@@ -9,6 +9,8 @@ export const site = {
   pianist: 'models/pianist.glb',
   /** What the pianist's fingers play: the real notes of each built-in tape. */
   notes: 'audio/notes.json',
+  /** What only the first prototype uses: the android, the person at the wall, and the faces and hands in it. */
+  prototype1: { android: 'models/android.glb', walker: 'models/walker.glb', shapes: 'models/shapes.json' },
   /** Empty = the built-in synthesised sound. Put a file you own here (say 'audio/wall.mp3') to loop that at the wall instead. */
   wallSound: '',
   links: {
